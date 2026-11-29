@@ -64,19 +64,17 @@
               <div class="tabella-cookie__colonna scadenza">Scadenza</div>
               <div class="tabella-cookie__colonna proprietario">Proprietario</div>
             </div>
-            <div class="tabella-cookie__scorre">
-              <div class="tabella-cookie__riga">
-                <div class="tabella-cookie__colonna titolo">
-                  <span class="tabella-cookie__nome">crm_session</span>
-                </div>
-                <div class="tabella-cookie__colonna finalità">
-                  Mantiene aperta la sessione una volta autenticato.
-                </div>
-                <div class="tabella-cookie__colonna scadenza">
-                  12 ore dall'accesso; il logout la cancella.
-                </div>
-                <div class="tabella-cookie__colonna proprietario">Server</div>
+            <div class="tabella-cookie__riga">
+              <div class="tabella-cookie__colonna titolo" data-etichetta="Cookie">
+                <span class="tabella-cookie__nome">crm_session</span>
               </div>
+              <div class="tabella-cookie__colonna finalità" data-etichetta="Finalità">
+                Mantiene aperta la sessione una volta autenticato.
+              </div>
+              <div class="tabella-cookie__colonna scadenza" data-etichetta="Scadenza">
+                12 ore dall'accesso; il logout la cancella.
+              </div>
+              <div class="tabella-cookie__colonna proprietario" data-etichetta="Proprietario">Server</div>
             </div>
           </div>
         </section>
@@ -111,10 +109,14 @@
               Anche dopo aver chiuso l'avviso con «OK» le due azioni qui sotto
               restano disponibili, senza bisogno di una sessione aperta:
               «Rivedi l'avviso» lo riapre, «Cancella la scelta salvata» la
-              toglie da questo browser (cookie
-              <code class="code">cookie_avviso</code> e voce in
-              <code class="code">localStorage</code>), così l'avviso torna
-              alla visita successiva.
+              toglie da questo browser e l'avviso torna alla visita successiva.
+            </li>
+            <li>
+              La scelta è salvata in un cookie
+              <code class="code">cookie_avviso</code> (30 giorni) e, con lo
+              stesso contenuto, in <code class="code">localStorage</code>, che
+              non ha scadenza: resta finché non la cancelli qui sopra o
+              svuotando i dati del sito dal browser.
             </li>
           </ul>
           <div class="cookie-sezione__azioni">
@@ -129,23 +131,6 @@
               Cancella la scelta salvata
             </button>
           </div>
-        </section>
-
-        <section class="cookie-sezione cookie-sezione--link">
-          <h2 class="cookie-sezione__titolo">4. Script del banner</h2>
-          <p class="cookie-sezione__descrizione">
-            L'avviso è salvato in un cookie
-            <code class="code">cookie_avviso</code> e, con lo stesso
-            contenuto, in <code class="code">localStorage</code>. Il cookie
-            scade dopo 30 giorni; la voce in
-            <code class="code">localStorage</code> non ha scadenza e resta
-            finché non la cancelli con «Cancella la scelta salvata» (sezione 3)
-            o svuotando i dati del sito dal browser.
-          </p>
-          <details class="cookie-sezione__dettaglio">
-            <summary class="cookie-sezione__dettaglio-titolo">Codice del banner</summary>
-            <pre class="cookie-sezione__codice"><code class="language-javascript">/* reali/cookie.js — banner dei cookie sui siti pubblici */</code></pre>
-          </details>
         </section>
 
         <footer class="page__footer">

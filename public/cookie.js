@@ -1,18 +1,17 @@
-// REALINDI SYSTEMS — avviso sui cookie (pagina pubblica).
+// REALINDI SYSTEMS — avviso sui cookie delle pagine pubbliche: vetrina,
+// link in bio e documento cookie.
 //
-// Banner informativo, non un modulo di consenso: sulla pagina pubblica l'unico
-// cookie non necessario è quello di sessione (crm_session), che il browser
-// invia già quando l'utente entra nell'area riservata, quindi «Accetta/Rifiuta»
-// non avrebbe significato qui. L'avviso serve a dire che il cookie esiste e a
-// ricordare che è stato letto.
+// Banner informativo, non un modulo di consenso: l'unico cookie che il sito
+// imposta è quello di sessione (crm_session), tecnico, che il browser invia
+// già quando l'utente entra nell'area riservata. «Accetta/Rifiuta» non
+// avrebbe significato qui: l'avviso dice che quel cookie esiste e ricorda di
+// essere stato letto.
 //
 // Regole:
 //   - senza una scelta salvata il banner si vede subito, alla prima visita;
 //   - «OK» registra la scelta e il banner non ricompare più;
-//   - «Rimuovi» nel banner (solo con sessione aperta) cancella la scelta;
-//   - nella pagina /cookie i due bottoni della sezione «Preferenze» fanno la
-//     stessa cosa senza dipendere dalla sessione: «Rivedi l'avviso» riapre il
-//     banner, «Cancella la scelta salvata» la toglie dal browser.
+//   - nella pagina /cookie i due bottoni della sezione «Preferenze» riaprono
+//     l'avviso o cancellano la scelta, senza dipendere dalla sessione.
 //
 // La scelta sta in due posti, per essere recuperabile anche dove localStorage
 // è irraggiungibile (navigazione privata, contesti che lo bloccano):
@@ -81,15 +80,11 @@
   }
 
   function bannerHtml() {
-    const azioni = [
-      '<button type="button" class="link-bottone" id="cookie-ok">OK</button>',
-    ];
-    // Solo chi ha una sessione aperta può togliere l'avviso già salvato.
-    if (readCookie("crm_session") !== null) {
-      azioni.push(
-        '<button type="button" class="link-bottone link-bottone--danger" id="cookie-remove">Rimuovi</button>',
-      );
-    }
+    // Sulla pagina /cookie il rimando al documento sarebbe un link a se stessa.
+    const linkDocumento =
+      document.location.pathname === "/cookie"
+        ? ""
+        : '<a href="/cookie" class="link-bottone link-bottone--ghost">Leggi le preferenze</a>';
 
     return `
       <div id="cookie-banner" class="cookie-banner" role="region" aria-label="Avviso sui cookie" hidden>
@@ -100,30 +95,28 @@
             della sessione e per i servizi richiesti esplicitamente dall'utente.
             Nessun cookie non necessario è impostato finché non c'è una richiesta
             esplicita di un servizio accessorio.
-            <a href="/cookie" class="link-bottone link-bottone--ghost">Leggi le preferenze</a>
+            ${linkDocumento}
           </p>
-          <div class="cookie-banner__actions">${azioni.join(" ")}</div>
+          <div class="cookie-banner__actions">
+            <button type="button" class="link-bottone" id="cookie-ok">OK</button>
+          </div>
         </div>
       </div>`;
   }
 
-  function banner() {
-    return document.getElementById("cookie-banner");
-  }
-
+  // La classe sul body riserva spazio in fondo: il banner è fisso e senza
+  // quel margine coprirebbe footer e ultimi bottoni della pagina.
   function show() {
-    const el = banner();
-    if (!el) return;
+    const el = document.getElementById("cookie-banner");
+    document.body.classList.add("cookie-avviso-aperto");
     el.hidden = false;
-    el.setAttribute("aria-hidden", "false");
     el.classList.add("cookie-banner--visible");
   }
 
   function hide() {
-    const el = banner();
-    if (!el) return;
+    const el = document.getElementById("cookie-banner");
+    document.body.classList.remove("cookie-avviso-aperto");
     el.hidden = true;
-    el.setAttribute("aria-hidden", "true");
     el.classList.remove("cookie-banner--visible");
   }
 
@@ -133,39 +126,25 @@
   const sceltaGiaSalvata = hasChoice();
   document.body.insertAdjacentHTML("afterbegin", bannerHtml());
 
-  const ok = document.getElementById("cookie-ok");
-  if (ok) {
-    ok.addEventListener("click", () => {
-      remember();
-      hide();
-    });
-  }
-
-  const remove = document.getElementById("cookie-remove");
-  if (remove) {
-    remove.addEventListener("click", () => {
-      forget();
-      hide();
-    });
-  }
+  document.getElementById("cookie-ok").addEventListener("click", () => {
+    remember();
+    hide();
+  });
 
   // Controlli della pagina /cookie: restano raggiungibili anche dopo «OK»,
   // quando il banner è chiuso, e non richiedono una sessione aperta.
   const rivedi = document.querySelector("[data-cookie-rivedi]");
-  if (rivedi) {
-    rivedi.addEventListener("click", () => show());
-  }
+  if (rivedi) rivedi.addEventListener("click", show);
 
   const cancella = document.querySelector("[data-cookie-cancella]");
   if (cancella) {
     cancella.addEventListener("click", () => {
       forget();
-      // La scelta non c'è più: l'avviso torna visibile, come alla prima visita.
+      // Senza scelta salvata l'avviso torna visibile, come alla prima visita.
       show();
     });
   }
 
   // Prima visita (o scelta cancellata): l'avviso si vede subito.
-  if (sceltaGiaSalvata) hide();
-  else show();
+  if (!sceltaGiaSalvata) show();
 })();

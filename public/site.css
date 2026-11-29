@@ -2059,8 +2059,8 @@ html::-webkit-scrollbar-corner {
 }
 
 /* ------------------------------------------------------ bottone che è link */
-/* Serve al banner (OK / Rimuovi) e al passaggio in testata: stesso rilievo
-   dei bottoni del sito, ma più piccolo. */
+/* Serve al banner (OK) e al passaggio in testata: stesso rilievo dei bottoni
+   del sito, ma più piccolo. */
 .link-bottone {
   display: inline-flex;
   align-items: center;
@@ -2158,26 +2158,6 @@ html::-webkit-scrollbar-corner {
   margin-top: 1rem;
 }
 
-.cookie-sezione__dettaglio {
-  padding: 0.75rem 1rem;
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  box-shadow: var(--inset-sm);
-}
-
-.cookie-sezione__dettaglio-titolo {
-  font-size: 0.85rem;
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.cookie-sezione__codice {
-  margin: 0.75rem 0 0;
-  overflow-x: auto;
-  font-size: 0.78rem;
-  line-height: 1.5;
-}
-
 .page__cookie code,
 .page__cookie .code {
   padding: 0.12em 0.4em;
@@ -2229,9 +2209,9 @@ html::-webkit-scrollbar-corner {
 }
 
 /* ----------------------------------------------------------------- banner */
-/* Il banner lo costruisce /cookie.js e resta `hidden` finché la pagina non
-   lo accende: la regola esplicita su [hidden] evita che il display:flex qui
-   sotto lo faccia ricomparire. */
+/* Il banner lo costruisce /cookie.js e resta `hidden` finché lo script non lo
+   accende: la regola esplicita su [hidden] lo toglie di mezzo anche se il
+   posizionamento fisso lo terrebbe nel flusso. */
 .cookie-banner {
   position: fixed;
   left: 50%;
@@ -2254,6 +2234,12 @@ html::-webkit-scrollbar-corner {
   pointer-events: auto;
 }
 
+/* Con l'avviso aperto il fondo della pagina resta raggiungibile: il banner è
+   fisso e altrimenti coprirebbe footer e ultimi bottoni. */
+body.cookie-avviso-aperto {
+  padding-bottom: 8rem;
+}
+
 .cookie-banner__body {
   display: flex;
   flex-wrap: wrap;
@@ -2262,7 +2248,9 @@ html::-webkit-scrollbar-corner {
   justify-content: space-between;
   padding: 1rem clamp(1rem, 3vw, 1.4rem);
   border-radius: var(--radius);
-  background: var(--surface);
+  /* Un tono sopra la superficie: senza, il banner posato su una card dello
+     stesso colore si confonde con la pagina e restano visibili solo le ombre. */
+  background: var(--surface-hi);
   box-shadow: var(--raised);
 }
 
@@ -2295,16 +2283,51 @@ html::-webkit-scrollbar-corner {
   .cookie-banner__body {
     flex-direction: column;
     align-items: stretch;
+    gap: 0.7rem;
+    padding: 0.85rem 1rem;
   }
 
   /* In colonna il flex-basis di 20rem diventa un'altezza: senza questo il
-     paragrafo lascia un vuoto e spinge OK e Rimuovi in fondo allo schermo. */
+     paragrafo lascia un vuoto e spinge il bottone OK in fondo allo schermo. */
   .cookie-banner__text {
     flex: 1 1 auto;
+    font-size: 0.82rem;
   }
 
   .cookie-banner__actions {
     justify-content: flex-end;
+  }
+
+  body.cookie-avviso-aperto {
+    padding-bottom: 13rem;
+  }
+
+  /* Tabella dei cookie: sul telefono quattro colonne non ci stanno, e
+     scorrendo di lato si vedono solo le prime due. Ogni voce diventa un
+     blocco con la sua etichetta, senza scorrimento orizzontale. */
+  .tabella-cookie {
+    overflow-x: visible;
+  }
+
+  .tabella-cookie__intestazione {
+    display: none;
+  }
+
+  .tabella-cookie__riga {
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
+    min-width: 0;
+  }
+
+  .tabella-cookie__colonna[data-etichetta]::before {
+    content: attr(data-etichetta);
+    display: block;
+    margin-bottom: 0.1rem;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 }
 

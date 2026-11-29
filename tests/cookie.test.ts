@@ -1,6 +1,6 @@
 // Accordo sui cookie (pagina pubblica). Il documento è statico e non richiede
 // sessione; l'avviso lo imposta /cookie.js nel browser, non il server, quindi
-// qui si controllano pagina, script, CSS e i percorsi che devono rispondere 404.
+// qui si controllano pagina, script, CSS e i percorsi che non devono servirla.
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { readFileSync } from "node:fs";
 import { Window } from "happy-dom";
@@ -36,6 +36,8 @@ describe("rotta /cookie", () => {
     // Dopo «OK» il banner si chiude: le azioni devono restare nella pagina.
     expect(text).toContain("data-cookie-rivedi");
     expect(text).toContain("data-cookie-cancella");
+    // Le etichette della tabella servono a impilarla sul telefono.
+    expect(text).toContain('data-etichetta="Scadenza"');
     expect(text).toContain("Cookie — REALINDI SYSTEMS");
   });
 
@@ -79,6 +81,15 @@ describe("link alla pagina cookie", () => {
     expect(res.status).toBe(200);
     expect(text).toMatch(/<nav class="bio-footer-links"[\s\S]*href="\/cookie"[\s\S]*<\/nav>/);
   });
+
+  it("la vetrina e il link-in-bio caricano il banner", async () => {
+    // Senza questi due tag l'avviso vivrebbe solo dentro il documento che lo
+    // spiega: deve comparire alla prima visita delle pagine pubbliche.
+    for (const path of ["/", "/bio"]) {
+      const res = await httpFetch(base + path);
+      expect(await res.text(), path).toContain('<script src="/cookie.js"></script>');
+    }
+  });
 });
 
 describe("stile della pagina cookie", () => {
@@ -99,12 +110,16 @@ describe("stile della pagina cookie", () => {
     }
   });
 
-  it("su schermo stretto il banner non lascia il testo a 20rem di altezza", () => {
+  it("su schermo stretto il banner resta compatto e la tabella si impila", () => {
     // In colonna flex-basis diventa altezza: senza il reset il banner cresce
-    // fino a 400px e spinge OK e Rimuovi in fondo allo schermo.
+    // fino a 400px e spinge OK in fondo allo schermo. La tabella a quattro
+    // colonne, stretta, mostrava solo le prime due e uno scorrimento laterale.
     const site = css("site.css");
     expect(site).toMatch(
       /@media \(max-width: 640px\)[\s\S]*\.cookie-banner__text \{\s*flex: 1 1 auto;/,
+    );
+    expect(site).toMatch(
+      /@media \(max-width: 640px\)[\s\S]*\.tabella-cookie__riga \{\s*grid-template-columns: 1fr;/,
     );
   });
 
@@ -126,18 +141,17 @@ const BANNER_CODE = readFileSync(new URL("../public/cookie.js", import.meta.url)
 function apriBanner(
   opzioni: {
     sceltaSalvata?: boolean;
-    sessioneAperta?: boolean;
     conControlli?: boolean;
+    url?: string;
   } = {},
 ): { window: Window; banner: HTMLElement | null } {
-  const window = new Window({ url: "https://example.test/cookie" });
+  const window = new Window({ url: opzioni.url ?? "https://example.test/cookie" });
   window.document.body.innerHTML = opzioni.conControlli
     ? '<main id="cookie-root"><button type="button" data-cookie-rivedi>Rivedi</button><button type="button" data-cookie-cancella>Cancella</button></main>'
     : '<main id="cookie-root"></main>';
   if (opzioni.sceltaSalvata) {
     window.localStorage.setItem("cookie_avviso", JSON.stringify({ v: 1, at: 1 }));
   }
-  if (opzioni.sessioneAperta) window.document.cookie = "crm_session=abc123; Path=/";
   // Lo script è un IIFE da browser: gli si passano i global della finestra.
   new Function("document", "localStorage", BANNER_CODE)(window.document, window.localStorage);
   return {
@@ -148,17 +162,20 @@ function apriBanner(
 
 describe("banner dei cookie", () => {
   it("alla prima visita si vede subito", () => {
-    const { banner } = apriBanner();
+    const { window, banner } = apriBanner();
     expect(banner).not.toBeNull();
     expect(banner!.hidden).toBe(false);
     expect(banner!.classList.contains("cookie-banner--visible")).toBe(true);
     expect(banner!.textContent).toContain("Questo sito utilizza cookie tecnici");
+    // Il margine in fondo tiene footer e bottoni fuori da sotto il banner.
+    expect(window.document.body.classList.contains("cookie-avviso-aperto")).toBe(true);
   });
 
   it("«OK» registra la scelta, chiude il banner e non lo fa tornare", () => {
     const { window, banner } = apriBanner();
     (window.document.getElementById("cookie-ok") as unknown as HTMLElement).click();
     expect(banner!.hidden).toBe(true);
+    expect(window.document.body.classList.contains("cookie-avviso-aperto")).toBe(false);
     expect(window.document.cookie).toContain("cookie_avviso=");
     expect(window.localStorage.getItem("cookie_avviso")).toContain('"v":1');
 
@@ -167,19 +184,27 @@ describe("banner dei cookie", () => {
     expect(ricarica.banner!.hidden).toBe(true);
   });
 
-  it("«Rimuovi» compare solo con la sessione aperta e cancella la scelta", () => {
-    const anonimo = apriBanner();
-    expect(anonimo.window.document.getElementById("cookie-remove")).toBeNull();
+  it("il banner ha solo «OK», senza un «Rimuovi» che non può rimuovere nulla", () => {
+    // Con una scelta salvata il banner è chiuso, quindi un Remove nel banner
+    // non avrebbe mai niente da cancellare: l'azione vive solo nella pagina.
+    const { window, banner } = apriBanner();
+    expect(window.document.getElementById("cookie-remove")).toBeNull();
+    expect(banner!.querySelectorAll("button")).toHaveLength(1);
+    expect(banner!.textContent).not.toContain("Rimuovi");
+  });
 
-    const { window, banner } = apriBanner({ sessioneAperta: true });
-    const remove = window.document.getElementById("cookie-remove") as HTMLElement | null;
-    expect(remove).not.toBeNull();
-    remove!.click();
-    expect(banner!.hidden).toBe(true);
-    // happy-dom non applica Max-Age=0: si controlla che il valore salvato non
-    // ci sia più (nel browser il cookie sparisce del tutto).
-    expect(/cookie_avviso=([^;]*)/.exec(window.document.cookie)?.[1] ?? "").toBe("");
-    expect(window.localStorage.getItem("cookie_avviso")).toBeNull();
+  it("sulla pagina /cookie il banner non rimanda a se stesso", () => {
+    const { window } = apriBanner();
+    expect(
+      window.document.querySelector('#cookie-banner a[href="/cookie"]'),
+    ).toBeNull();
+  });
+
+  it("sulle altre pagine il banner rimanda al documento", () => {
+    const { window } = apriBanner({ url: "https://example.test/" });
+    expect(
+      window.document.querySelector('#cookie-banner a[href="/cookie"]'),
+    ).not.toBeNull();
   });
 
   it("dalla pagina si riapre l'avviso già chiuso", () => {
