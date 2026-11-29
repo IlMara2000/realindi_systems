@@ -342,6 +342,18 @@ img {
   top: 1rem;
 }
 
+/* Testo che leggono solo i lettori di schermo: nel documento, invisibile. */
+.solo-lettori {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 4px;
@@ -2110,6 +2122,29 @@ html::-webkit-scrollbar-corner {
   color: var(--red);
 }
 
+/* Da tastiera l'ombra non basta a dire dove si è: ci vuole un contorno netto,
+   staccato dal bottone e visibile su fondo chiaro e scuro. */
+.link-bottone:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
+}
+
+/* «Rivedi l'avviso» con l'avviso già aperto: il bottone resta al suo posto, ma
+   spento, così non si ha l'impressione che il clic non funzioni. */
+.link-bottone:disabled {
+  color: var(--muted);
+  opacity: 0.55;
+  box-shadow: var(--inset-sm);
+  cursor: default;
+  transform: none;
+}
+
+.link-bottone:disabled:hover {
+  color: var(--muted);
+  box-shadow: var(--inset-sm);
+  transform: none;
+}
+
 /* -------------------------------------------------------------- le sezioni */
 .cookie-sezione {
   margin: 0 0 1rem;
@@ -2164,26 +2199,20 @@ html::-webkit-scrollbar-corner {
 
 /* ----------------------------------------------------- tabella dei cookie */
 .tabella-cookie {
+  width: 100%;
   margin-top: 1rem;
+  border-collapse: separate;
+  border-spacing: 0;
   border-radius: var(--radius-sm);
   background: var(--surface);
   box-shadow: var(--inset-sm);
-  overflow-x: auto;
+  font-size: 0.88rem;
+  color: var(--muted);
 }
 
-.tabella-cookie__intestazione,
-.tabella-cookie__riga {
-  display: grid;
-  grid-template-columns: minmax(7.5rem, 1fr) minmax(11rem, 1.7fr) minmax(7rem, 1fr) minmax(6rem, 0.7fr);
-  gap: 0.4rem 1rem;
-  align-items: start;
-  /* Sotto questa larghezza la tabella scorre in orizzontale invece di
-     comprimere le finalità in una colonna di parole spezzate. */
-  min-width: 34rem;
-  padding: 0.8rem 1rem;
-}
-
-.tabella-cookie__intestazione {
+.tabella-cookie__intestazione th {
+  padding: 0.8rem 1rem 0.35rem;
+  text-align: left;
   font-family: var(--font-mono);
   font-size: 0.64rem;
   font-weight: 600;
@@ -2192,13 +2221,20 @@ html::-webkit-scrollbar-corner {
   color: var(--muted);
 }
 
-.tabella-cookie__riga {
-  font-size: 0.88rem;
-  color: var(--muted);
+.tabella-cookie__riga td {
+  padding: 0.55rem 1rem 0.8rem;
+  vertical-align: top;
+}
+
+/* Le etichette per riga servono solo al telefono, dove l'intestazione della
+   tabella è fuori dallo schermo: sul desktop le colonne si annunciano da sole.
+   Sono `aria-hidden`, così chi usa un lettore di schermo non le sente due volte. */
+.tabella-cookie__etichetta {
+  display: none;
 }
 
 /* Filo d'ombra tra due righe: separa senza aggiungere bordi al linguaggio. */
-.tabella-cookie__riga + .tabella-cookie__riga {
+.tabella-cookie__riga + .tabella-cookie__riga td {
   box-shadow: inset 0 1px 0 var(--shade);
 }
 
@@ -2303,21 +2339,50 @@ body.cookie-avviso-aperto {
     padding-bottom: 13rem;
   }
 
-  /* Tabella dei cookie: sul telefono quattro colonne non ci stanno, e
-     scorrendo di lato si vedono solo le prime due. Ogni voce diventa un
-     blocco con la sua etichetta, senza scorrimento orizzontale. */
+  /* Tabella dei cookie: sul telefono quattro colonne non ci stanno. Ogni riga
+     diventa un blocco con le sue etichette visive; l'intestazione non esce dal
+     documento ma dallo schermo, così i lettori di schermo continuano ad
+     associare ogni cella alla sua colonna. */
+  .tabella-cookie,
+  .tabella-cookie tbody,
+  .tabella-cookie__riga,
+  .tabella-cookie__riga td {
+    display: block;
+    width: 100%;
+  }
+
   .tabella-cookie__intestazione {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .tabella-cookie__riga {
-    grid-template-columns: 1fr;
-    gap: 0.55rem;
-    min-width: 0;
+    padding: 0.8rem 1rem;
   }
 
-  .tabella-cookie__colonna[data-etichetta]::before {
-    content: attr(data-etichetta);
+  .tabella-cookie__riga td {
+    padding: 0;
+  }
+
+  .tabella-cookie__riga td + td {
+    margin-top: 0.55rem;
+  }
+
+  .tabella-cookie__riga + .tabella-cookie__riga {
+    box-shadow: inset 0 1px 0 var(--shade);
+  }
+
+  .tabella-cookie__riga + .tabella-cookie__riga td {
+    box-shadow: none;
+  }
+
+  .tabella-cookie__etichetta {
     display: block;
     margin-bottom: 0.1rem;
     font-family: var(--font-mono);

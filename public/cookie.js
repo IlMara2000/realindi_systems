@@ -92,6 +92,10 @@
       </div>`;
   }
 
+  // Il bottone della pagina /cookie che riporta l'avviso in vista. Serve a
+  // spegnerlo mentre l'avviso è aperto, dove un secondo clic non farebbe nulla.
+  let bottoneRivedi = null;
+
   // La classe sul body riserva spazio in fondo: il banner è fisso e senza
   // quel margine coprirebbe footer e ultimi bottoni della pagina.
   function show() {
@@ -99,6 +103,7 @@
     document.body.classList.add("cookie-avviso-aperto");
     el.hidden = false;
     el.classList.add("cookie-banner--visible");
+    if (bottoneRivedi) bottoneRivedi.disabled = true;
   }
 
   function hide() {
@@ -106,13 +111,16 @@
     document.body.classList.remove("cookie-avviso-aperto");
     el.hidden = true;
     el.classList.remove("cookie-banner--visible");
+    if (bottoneRivedi) bottoneRivedi.disabled = false;
   }
 
   if (typeof document === "undefined" || !document.body) return;
 
   // La scelta va letta prima di scrivere il markup: `remember` cambia il cookie.
   const sceltaGiaSalvata = hasChoice();
-  document.body.insertAdjacentHTML("afterbegin", bannerHtml());
+  // In fondo al body, non in cima: l'ordine del DOM è l'ordine del Tab, e il
+  // primo Tab deve arrivare al salto «Vai al contenuto», non a «OK».
+  document.body.insertAdjacentHTML("beforeend", bannerHtml());
 
   document.getElementById("cookie-ok").addEventListener("click", () => {
     remember();
@@ -121,8 +129,8 @@
 
   // Controlli della pagina /cookie: restano raggiungibili anche dopo «OK»,
   // quando il banner è chiuso, e non richiedono una sessione aperta.
-  const rivedi = document.querySelector("[data-cookie-rivedi]");
-  if (rivedi) rivedi.addEventListener("click", show);
+  bottoneRivedi = document.querySelector("[data-cookie-rivedi]");
+  if (bottoneRivedi) bottoneRivedi.addEventListener("click", show);
 
   const cancella = document.querySelector("[data-cookie-cancella]");
   if (cancella) {

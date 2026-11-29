@@ -36,8 +36,15 @@ describe("rotta /cookie", () => {
     // Dopo «OK» il banner si chiude: le azioni devono restare nella pagina.
     expect(text).toContain("data-cookie-rivedi");
     expect(text).toContain("data-cookie-cancella");
-    // Le etichette della tabella servono a impilarla sul telefono.
-    expect(text).toContain('data-etichetta="Scadenza"');
+    // Tabella vera, con le intestazioni di colonna legate alle celle: le
+    // etichette visive del telefono sono aria-hidden, quindi non si sentono due
+    // volte da un lettore di schermo.
+    expect(text).toContain('<table class="tabella-cookie">');
+    expect(text).toContain('<caption class="solo-lettori">Cookie tecnici usati dal sito</caption>');
+    expect(text).toContain('<th scope="col">Scadenza</th>');
+    expect(text).toContain(
+      '<span class="tabella-cookie__etichetta" aria-hidden="true">Scadenza</span>',
+    );
     expect(text).toContain("Cookie — REALINDI SYSTEMS");
   });
 
@@ -123,7 +130,11 @@ describe("stile della pagina cookie", () => {
       ".cookie-sezione",
       ".cookie-sezione__azioni",
       ".tabella-cookie",
+      ".tabella-cookie__etichetta",
+      ".solo-lettori",
       ".link-bottone",
+      ".link-bottone:focus-visible",
+      ".link-bottone:disabled",
       ".cookie-banner",
       ".cookie-banner[hidden]",
       ".cookie-banner--visible",
@@ -140,8 +151,13 @@ describe("stile della pagina cookie", () => {
     expect(site).toMatch(
       /@media \(max-width: 640px\)[\s\S]*\.cookie-banner__text \{\s*flex: 1 1 auto;/,
     );
+    // Sul telefono l'intestazione esce dallo schermo ma resta nel documento:
+    // `display: none` la toglierebbe anche ai lettori di schermo.
     expect(site).toMatch(
-      /@media \(max-width: 640px\)[\s\S]*\.tabella-cookie__riga \{\s*grid-template-columns: 1fr;/,
+      /@media \(max-width: 640px\)[\s\S]*\.tabella-cookie__intestazione \{\s*position: absolute;/,
+    );
+    expect(site).toMatch(
+      /@media \(max-width: 640px\)[\s\S]*\.tabella-cookie__riga td \{\s*padding: 0;/,
     );
   });
 
@@ -191,6 +207,33 @@ describe("banner dei cookie", () => {
     expect(banner!.textContent).toContain("Questo sito utilizza cookie tecnici");
     // Il margine in fondo tiene footer e bottoni fuori da sotto il banner.
     expect(window.document.body.classList.contains("cookie-avviso-aperto")).toBe(true);
+  });
+
+  it("il banner è l'ultimo elemento del body, dopo il salto al contenuto", () => {
+    // L'ordine del DOM è l'ordine del Tab: in cima al body «OK» sarebbe il
+    // primo bersaglio della tastiera, prima di «Vai al contenuto».
+    const { window, banner } = apriBanner({ url: "https://example.test/" });
+    expect(window.document.body.lastElementChild).toBe(banner);
+  });
+
+  it("«Rivedi l'avviso» è spento finché l'avviso è aperto", () => {
+    const { window, banner } = apriBanner({
+      sceltaSalvata: true,
+      conControlli: true,
+    });
+    const rivedi = window.document.querySelector(
+      "[data-cookie-rivedi]",
+    ) as unknown as HTMLButtonElement;
+    expect(rivedi.disabled).toBe(false);
+
+    rivedi.click();
+    expect(banner!.hidden).toBe(false);
+    expect(rivedi.disabled).toBe(true);
+
+    // Chiuso l'avviso, il bottone torna disponibile per riaprirlo.
+    (window.document.getElementById("cookie-ok") as unknown as HTMLElement).click();
+    expect(banner!.hidden).toBe(true);
+    expect(rivedi.disabled).toBe(false);
   });
 
   it("«OK» registra la scelta, chiude il banner e non lo fa tornare", () => {

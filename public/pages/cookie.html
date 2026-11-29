@@ -57,39 +57,56 @@
             Senza questi il sito funziona peggio o non ricorda le tue scelte.
             Non servono alcun consenso e non vengono usati per profilazione.
           </p>
-          <div class="tabella-cookie">
-            <div class="tabella-cookie__intestazione">
-              <div class="tabella-cookie__colonna">Cookie</div>
-              <div class="tabella-cookie__colonna">Finalità</div>
-              <div class="tabella-cookie__colonna">Scadenza</div>
-              <div class="tabella-cookie__colonna">Proprietario</div>
-            </div>
-            <div class="tabella-cookie__riga">
-              <div class="tabella-cookie__colonna" data-etichetta="Cookie">
-                <span class="tabella-cookie__nome">crm_session</span>
-              </div>
-              <div class="tabella-cookie__colonna" data-etichetta="Finalità">
-                Mantiene aperta la sessione una volta autenticato.
-              </div>
-              <div class="tabella-cookie__colonna" data-etichetta="Scadenza">
-                12 ore dall'accesso; il logout la cancella.
-              </div>
-              <div class="tabella-cookie__colonna" data-etichetta="Proprietario">Server</div>
-            </div>
-            <div class="tabella-cookie__riga">
-              <div class="tabella-cookie__colonna" data-etichetta="Cookie">
-                <span class="tabella-cookie__nome">cookie_avviso</span>
-              </div>
-              <div class="tabella-cookie__colonna" data-etichetta="Finalità">
-                Ricorda che l'avviso sui cookie è stato letto; le preferenze si
-                gestiscono nella sezione 3.
-              </div>
-              <div class="tabella-cookie__colonna" data-etichetta="Scadenza">
-                30 giorni; la copia in <code>localStorage</code> non ha scadenza.
-              </div>
-              <div class="tabella-cookie__colonna" data-etichetta="Proprietario">Pagina</div>
-            </div>
-          </div>
+          <table class="tabella-cookie">
+            <caption class="solo-lettori">Cookie tecnici usati dal sito</caption>
+            <thead class="tabella-cookie__intestazione">
+              <tr>
+                <th scope="col">Cookie</th>
+                <th scope="col">Finalità</th>
+                <th scope="col">Scadenza</th>
+                <th scope="col">Proprietario</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="tabella-cookie__riga">
+                <td>
+                  <span class="tabella-cookie__etichetta" aria-hidden="true">Cookie</span>
+                  <span class="tabella-cookie__nome">crm_session</span>
+                </td>
+                <td>
+                  <span class="tabella-cookie__etichetta" aria-hidden="true">Finalità</span>
+                  Mantiene aperta la sessione una volta autenticato.
+                </td>
+                <td>
+                  <span class="tabella-cookie__etichetta" aria-hidden="true">Scadenza</span>
+                  12 ore dall'accesso; il logout la cancella.
+                </td>
+                <td>
+                  <span class="tabella-cookie__etichetta" aria-hidden="true">Proprietario</span>
+                  Server
+                </td>
+              </tr>
+              <tr class="tabella-cookie__riga">
+                <td>
+                  <span class="tabella-cookie__etichetta" aria-hidden="true">Cookie</span>
+                  <span class="tabella-cookie__nome">cookie_avviso</span>
+                </td>
+                <td>
+                  <span class="tabella-cookie__etichetta" aria-hidden="true">Finalità</span>
+                  Ricorda che l'avviso sui cookie è stato letto; le preferenze si
+                  gestiscono nella sezione 3.
+                </td>
+                <td>
+                  <span class="tabella-cookie__etichetta" aria-hidden="true">Scadenza</span>
+                  30 giorni; la copia in <code>localStorage</code> non ha scadenza.
+                </td>
+                <td>
+                  <span class="tabella-cookie__etichetta" aria-hidden="true">Proprietario</span>
+                  Pagina
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </section>
 
         <section class="cookie-sezione">
