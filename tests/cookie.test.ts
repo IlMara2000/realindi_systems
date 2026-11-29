@@ -67,6 +67,65 @@ describe("rotta /cookie", () => {
     expect(text).toContain("cookie-banner");
   });
 
+  it("il documento non resta mai in cache", async () => {
+    // Il testo cambia quando cambiano i cookie usati: una copia vecchia
+    // direbbe cose false, quindi il browser non deve tenerla affatto.
+    const res = await httpFetch(base + "/cookie");
+    expect(res.headers.get("cache-control")).toBe("no-store");
+  });
+
+  it("lo script del banner si ricontrolla a ogni visita", async () => {
+    // È il caso che ha causato il problema: uno script in cache senza
+    // ricontrollo lascia il banner vecchio anche dopo un fix.
+    const res = await httpFetch(base + "/cookie.js");
+    expect(res.headers.get("cache-control")).toBe("public, max-age=0, must-revalidate");
+    expect(res.headers.get("etag")).toBeTruthy();
+  });
+
+  it("se lo script non è cambiato risponde 304, senza rimandarlo", async () => {
+    const primo = await httpFetch(base + "/cookie.js");
+    const etag = primo.headers.get("etag")!;
+    await primo.arrayBuffer();
+
+    const secondo = await httpFetch(base + "/cookie.js", {
+      headers: { "if-none-match": etag },
+    });
+    expect(secondo.status).toBe(304);
+    expect(await secondo.text()).toBe("");
+    // Anche il 304 dichiara la stessa politica: senza, il browser tornerebbe a
+    // una copia senza scadenza.
+    expect(secondo.headers.get("cache-control")).toBe(
+      "public, max-age=0, must-revalidate",
+    );
+    expect(secondo.headers.get("etag")).toBe(etag);
+  });
+
+  it("un ETag diverso riceve lo script completo", async () => {
+    const res = await httpFetch(base + "/cookie.js", {
+      headers: { "if-none-match": '"versione-vecchia"' },
+    });
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain("cookie-banner");
+  });
+
+  it("vercel.json dichiara la stessa cache per lo script", () => {
+    // In produzione /cookie.js non passa dalla funzione: lo serve Vercel come
+    // file statico, e la cache la decidono gli header di vercel.json.
+    const config = JSON.parse(
+      readFileSync(new URL("../vercel.json", import.meta.url), "utf8"),
+    ) as { headers: { source: string; headers: { key: string; value: string }[] }[] };
+    const voce = config.headers.find((h) => h.source === "/cookie.js");
+    expect(voce).toBeDefined();
+    expect(voce!.headers).toContainEqual({
+      key: "Cache-Control",
+      value: "public, max-age=0, must-revalidate",
+    });
+    // Nessuna voce duplicata: due Cache-Control sulla stessa rotta si
+    // sovrascriverebbero a vicenda senza un ordine garantito.
+    const nomi = voce!.headers.map((h) => h.key.toLowerCase());
+    expect(new Set(nomi).size).toBe(nomi.length);
+  });
+
   it("la sezione «Preferenze» dice dove compare l'avviso e come richiamarlo", async () => {
     const text = await (await httpFetch(base + "/cookie")).text();
     // Il testo va a capo nell'HTML: si confronta con gli spazi normalizzati.

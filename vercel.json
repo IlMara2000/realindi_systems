@@ -3,22 +3,25 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "public",
-  "redirects": [
-    { "source": "/index.html", "destination": "/", "permanent": false },
-    { "source": "/bio.html", "destination": "/bio", "permanent": false }
-  ],
-  "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api?path=$1" },
-    { "source": "/l/:slug", "destination": "/api?link=:slug" },
-    { "source": "/", "destination": "/api?page=home" },
-    { "source": "/bio", "destination": "/api?page=bio" },
-    { "source": "/cookie", "destination": "/api?page=cookie" },
-    { "source": "/lavori/:slug", "destination": "/lavori/:slug.html" },
-    { "source": "/app", "destination": "/app.html" },
-    { "source": "/ricevute", "destination": "/ricevute.html" },
-    { "source": "/book/:slug*", "destination": "/app.html" }
-  ],
   "headers": [
+    {
+      "source": "/cookie",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/cookie.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
     {
       "source": "/(.*)",
       "headers": [
@@ -26,9 +29,65 @@
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
         },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "no-referrer" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/bio.html",
+      "destination": "/bio",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api?path=$1"
+    },
+    {
+      "source": "/l/:slug",
+      "destination": "/api?link=:slug"
+    },
+    {
+      "source": "/",
+      "destination": "/api?page=home"
+    },
+    {
+      "source": "/bio",
+      "destination": "/api?page=bio"
+    },
+    {
+      "source": "/cookie",
+      "destination": "/api?page=cookie"
+    },
+    {
+      "source": "/lavori/:slug",
+      "destination": "/lavori/:slug.html"
+    },
+    {
+      "source": "/app",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/ricevute",
+      "destination": "/ricevute.html"
+    },
+    {
+      "source": "/book/:slug*",
+      "destination": "/app.html"
     }
   ]
 }

@@ -1,6 +1,7 @@
 // Handler HTTP centrale: porting fedele di app.py (GET/POST, errori, header).
 // Framework-agnostic: riceve un HandlerRequest e restituisce HandlerResponse,
 // così lo stesso codice gira nel server di sviluppo e nelle funzioni Vercel.
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { CATALOG } from "./estimator.js";
 import * as fiscal from "./fiscal.js";
@@ -146,6 +147,18 @@ const SECURITY_HEADERS: [string, string][] = [
 /** Oltre questo tempo il database è da considerare irraggiungibile. */
 const HEALTH_TIMEOUT_MS = 2_000;
 
+/**
+ * Lo script dell'avviso sui cookie cambia quando cambia il documento che
+ * spiega: senza cache in produzione il browser deve ricontrollarlo a ogni
+ * visita. `max-age=0` con `must-revalidate` fa sempre la domanda; l'ETag del
+ * contenuto evita il corpo quando la risposta è la stessa (304).
+ */
+const RIVALIDA = "public, max-age=0, must-revalidate";
+
+function etagDi(dati: Buffer): string {
+  return `"${createHash("sha1").update(dati).digest("base64url")}"`;
+}
+
 function send(
   value: unknown,
   status = 200,
@@ -156,7 +169,35 @@ function send(
     typeof contentType === "string" && contentType.startsWith("application/json")
       ? Buffer.from(JSON.stringify(value), "utf8")
       : (value as Buffer);
-  return { status, headers: [...SECURITY_HEADERS, ["Content-Type", contentType], ...extra], body };
+  // `extra` può sostituire un header di base (Cache-Control): due voci con lo
+  // stesso nome finirebbero in due `setHeader`, e l'ultima vincerebbe per caso.
+  const sostituiti = new Set(extra.map(([nome]) => nome.toLowerCase()));
+  return {
+    status,
+    headers: [
+      ...SECURITY_HEADERS.filter(([nome]) => !sostituiti.has(nome.toLowerCase())),
+      ["Content-Type", contentType],
+      ...extra,
+    ],
+    body,
+  };
+}
+
+/**
+ * 304: nessun corpo, ma cache e ETag sì, altrimenti il browser non saprebbe che
+ * la copia che ha va ancora bene. `no-store` di base non va qui: la risposta
+ * esiste proprio per dire «puoi tenere quella che hai».
+ */
+function notModified(etag: string): HandlerResponse {
+  return {
+    status: 304,
+    headers: [
+      ...SECURITY_HEADERS.filter(([nome]) => nome !== "Cache-Control"),
+      ["Cache-Control", RIVALIDA],
+      ["ETag", etag],
+    ],
+    body: Buffer.alloc(0),
+  };
 }
 
 function sendError(status: number, message: string): HandlerResponse {
@@ -319,7 +360,7 @@ async function editorSession(token: string | null): Promise<boolean> {
   }
 }
 
-function serveStatic(path: string): HandlerResponse | null {
+function serveStatic(path: string, ifNoneMatch?: string): HandlerResponse | null {
   let file: string | null = null;
   if (path === "/app" || path.startsWith("/book/")) file = "app.html";
   else if (STATIC_FILES.has(path)) file = path.slice(1);
@@ -331,6 +372,17 @@ function serveStatic(path: string): HandlerResponse | null {
   try {
     const data = readFileSync(new URL(`../public/${file}`, import.meta.url));
     const type = MIME[file] ?? (file.endsWith(".webp") ? "image/webp" : "image/png");
+    // In produzione /cookie.js lo serve Vercel come file statico, con le stesse
+    // regole dichiarate in vercel.json: qui si replica, così in locale un fix
+    // del banner arriva con la stessa prontezza che vedono gli utenti.
+    if (file === "cookie.js") {
+      const etag = etagDi(data);
+      if (ifNoneMatch === etag) return notModified(etag);
+      return send(data, 200, type, [
+        ["Cache-Control", RIVALIDA],
+        ["ETag", etag],
+      ]);
+    }
     return send(data, 200, type);
   } catch {
     return null;
@@ -661,7 +713,7 @@ async function handleGet(req: HandlerRequest): Promise<HandlerResponse> {
     return casePage ?? sendError(404, "Pagina non trovata.");
   }
 
-  const staticResponse = serveStatic(path);
+  const staticResponse = serveStatic(path, req.headers["if-none-match"]);
   if (staticResponse) return staticResponse;
 
   // Documento cookie: pagina pubblica, nessuna sessione. Il file sta in
