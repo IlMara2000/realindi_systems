@@ -60,6 +60,20 @@ describe("rotta /cookie", () => {
     expect(text).toContain("cookie-banner");
   });
 
+  it("la sezione «Preferenze» dice dove compare l'avviso e come richiamarlo", async () => {
+    const text = await (await httpFetch(base + "/cookie")).text();
+    // Il testo va a capo nell'HTML: si confronta con gli spazi normalizzati.
+    const sezione = text
+      .match(/<h2 class="cookie-sezione__titolo">3\. Preferenze<\/h2>([\s\S]*?)<\/section>/)?.[1]
+      ?.replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ");
+    expect(sezione).toBeDefined();
+    // Su /cookie l'avviso non si apre da solo: qui si spiega dove compare e
+    // che il bottone «Rivedi l'avviso» lo richiama.
+    expect(sezione).toContain("alla prima visita della vetrina e del link in bio");
+    expect(sezione).toContain("resta chiuso e si richiama con «Rivedi l'avviso»");
+  });
+
   it("la rotta non è un prefisso: /cookienon non serve la pagina", async () => {
     const res = await httpFetch(base + "/cookienon");
     expect(res.status).not.toBe(200);
