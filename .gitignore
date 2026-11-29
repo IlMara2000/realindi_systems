@@ -7,6 +7,9 @@ node_modules/
 .vercel/
 dist/
 *.tsbuildinfo
+# Artefatti di Playwright: tracce e report delle run, non parti del progetto.
+test-results/
+playwright-report/
 generated/
 *.pyc
 .DS_Store

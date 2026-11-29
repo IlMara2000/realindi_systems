@@ -8,6 +8,9 @@ export default defineConfig({
     // I test condividono il database: eseguire i file in serie, e una run alla
     // volta — due run sullo stesso database si troncherebbero le tabelle.
     fileParallelism: false,
+    // I file di tests/e2e sono di Playwright: hanno un browser e un server
+    // propri, e qui verrebbero caricati come test vitest senza poter girare.
+    exclude: ["**/node_modules/**", "**/dist/**", "tests/e2e/**"],
     // Sopra HTTP_TIMEOUT_MS (30s in tests/helpers.ts): una richiesta bloccata
     // viene abortita e il test riporta l'errore vero; il runner non deve
     // troncare il test lasciando la richiesta ancora in volo sul server.

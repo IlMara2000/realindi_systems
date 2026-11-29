@@ -68,3 +68,11 @@ jobs:
 
       - name: Test
         run: npm test
+
+      # Un Chromium vero per gli smoke test: i test happy-dom non vedono il
+      # layout né il vero ordine del Tab.
+      - name: Browser per gli smoke test
+        run: npx playwright install --with-deps chromium
+
+      - name: Smoke test nel browser
+        run: npm run test:e2e
