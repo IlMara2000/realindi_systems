@@ -69,8 +69,18 @@ jobs:
       - name: Test
         run: npm test
 
+      # Chromium pesa intorno ai 100 MB: senza cache lo si riscarica a ogni
+      # push. La chiave segue il lockfile, quindi aggiornare Playwright — e con
+      # lui la revisione del browser — invalida la cache da solo.
+      - name: Cache dei browser Playwright
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       # Un Chromium vero per gli smoke test: i test happy-dom non vedono il
-      # layout né il vero ordine del Tab.
+      # layout né il vero ordine del Tab. Con la cache piena il download viene
+      # saltato e restano solo le librerie di sistema.
       - name: Browser per gli smoke test
         run: npx playwright install --with-deps chromium
 
