@@ -2147,10 +2147,6 @@ html::-webkit-scrollbar-corner {
   margin-top: 0.35rem;
 }
 
-.cookie-sezione__elenco a {
-  color: var(--accent-ink);
-}
-
 .cookie-sezione__azioni {
   display: flex;
   flex-wrap: wrap;
@@ -2158,8 +2154,7 @@ html::-webkit-scrollbar-corner {
   margin-top: 1rem;
 }
 
-.page__cookie code,
-.page__cookie .code {
+.page__cookie code {
   padding: 0.12em 0.4em;
   border-radius: 6px;
   background: var(--surface-hi);
@@ -2210,8 +2205,9 @@ html::-webkit-scrollbar-corner {
 
 /* ----------------------------------------------------------------- banner */
 /* Il banner lo costruisce /cookie.js e resta `hidden` finché lo script non lo
-   accende: la regola esplicita su [hidden] lo toglie di mezzo anche se il
-   posizionamento fisso lo terrebbe nel flusso. */
+   accende. La regola esplicita su [hidden] tiene il contratto: oggi nessuna
+   regola imposta `display` sul banner, ma se una lo facesse il `hidden` da solo
+   non basterebbe più. */
 .cookie-banner {
   position: fixed;
   left: 50%;
@@ -2305,10 +2301,6 @@ body.cookie-avviso-aperto {
   /* Tabella dei cookie: sul telefono quattro colonne non ci stanno, e
      scorrendo di lato si vedono solo le prime due. Ogni voce diventa un
      blocco con la sua etichetta, senza scorrimento orizzontale. */
-  .tabella-cookie {
-    overflow-x: visible;
-  }
-
   .tabella-cookie__intestazione {
     display: none;
   }

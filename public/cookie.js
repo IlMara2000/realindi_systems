@@ -8,15 +8,16 @@
 // essere stato letto.
 //
 // Regole:
-//   - senza una scelta salvata il banner si vede subito, alla prima visita;
+//   - senza una scelta salvata il banner si vede subito sulle pagine
+//     pubbliche, tranne il documento /cookie che lo spiega: lì resta chiuso;
 //   - «OK» registra la scelta e il banner non ricompare più;
 //   - nella pagina /cookie i due bottoni della sezione «Preferenze» riaprono
 //     l'avviso o cancellano la scelta, senza dipendere dalla sessione.
 //
 // La scelta sta in due posti, per essere recuperabile anche dove localStorage
 // è irraggiungibile (navigazione privata, contesti che lo bloccano):
-//   cookie_avviso — {"v":1,"at":<epoch>}, Max-Age 2592000 (30 giorni), SameSite=Lax
-//   localStorage   — stesso contenuto, senza scadenza
+//   cookie_avviso — valore «1», Max-Age 2592000 (30 giorni), SameSite=Lax
+//   localStorage   — stessa chiave, valore «1», senza scadenza
 //
 // crm_session è del server (src/db.ts sessionCookie): HttpOnly,
 // SameSite=Strict, Max-Age 43200 (12 ore). Questo script non lo tocca.
@@ -24,42 +25,30 @@
 (function initCookieBanner() {
   const STORAGE_KEY = "cookie_avviso";
   const MAX_AGE = 2592000;
+  // Sul documento che spiega i cookie l'avviso non si apre da solo: coprirebbe
+  // la pagina che lo descrive e il bottone «Rivedi l'avviso» non farebbe nulla.
+  const sullaPaginaCookie = document.location.pathname === "/cookie";
 
-  function readCookie(name) {
-    const match = document.cookie
-      .split(";")
-      .map((c) => c.trim())
-      .find((c) => c.startsWith(name + "="));
-    return match ? decodeURIComponent(match.slice(name.length + 1)) : null;
-  }
-
-  function readStored() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      return parsed && typeof parsed.at === "number" ? parsed : null;
-    } catch {
-      return null;
-    }
-  }
-
+  /** Basta la presenza della voce: il valore non serve a nessuno. */
   function hasChoice() {
-    return readCookie(STORAGE_KEY) !== null || readStored() !== null;
+    const nelCookie = document.cookie
+      .split(";")
+      .some((c) => c.trim().startsWith(STORAGE_KEY + "="));
+    let nelloStorage = false;
+    try {
+      nelloStorage = localStorage.getItem(STORAGE_KEY) !== null;
+    } catch {
+      // localStorage bloccato: vale solo il cookie.
+    }
+    return nelCookie || nelloStorage;
   }
 
   /** Registra che l'avviso è stato letto: da qui in poi il banner resta chiuso. */
   function remember() {
-    const payload = { v: 1, at: Math.floor(Date.now() / 1000) };
     document.cookie =
-      STORAGE_KEY +
-      "=" +
-      encodeURIComponent(JSON.stringify(payload)) +
-      "; Max-Age=" +
-      MAX_AGE +
-      "; Path=/; SameSite=Lax";
+      STORAGE_KEY + "=1; Max-Age=" + MAX_AGE + "; Path=/; SameSite=Lax";
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      localStorage.setItem(STORAGE_KEY, "1");
     } catch {
       // localStorage pieno o bloccato: il cookie basta a ricordare la scelta.
     }
@@ -81,10 +70,9 @@
 
   function bannerHtml() {
     // Sulla pagina /cookie il rimando al documento sarebbe un link a se stessa.
-    const linkDocumento =
-      document.location.pathname === "/cookie"
-        ? ""
-        : '<a href="/cookie" class="link-bottone link-bottone--ghost">Leggi le preferenze</a>';
+    const linkDocumento = sullaPaginaCookie
+      ? ""
+      : '<a href="/cookie" class="link-bottone link-bottone--ghost">Leggi le preferenze</a>';
 
     return `
       <div id="cookie-banner" class="cookie-banner" role="region" aria-label="Avviso sui cookie" hidden>
@@ -145,6 +133,7 @@
     });
   }
 
-  // Prima visita (o scelta cancellata): l'avviso si vede subito.
-  if (!sceltaGiaSalvata) show();
+  // Prima visita (o scelta cancellata): l'avviso si vede subito sulle pagine
+  // pubbliche. Sul documento /cookie resta chiuso e si richiama dal bottone.
+  if (!sceltaGiaSalvata && !sullaPaginaCookie) show();
 })();

@@ -150,7 +150,7 @@ function apriBanner(
     ? '<main id="cookie-root"><button type="button" data-cookie-rivedi>Rivedi</button><button type="button" data-cookie-cancella>Cancella</button></main>'
     : '<main id="cookie-root"></main>';
   if (opzioni.sceltaSalvata) {
-    window.localStorage.setItem("cookie_avviso", JSON.stringify({ v: 1, at: 1 }));
+    window.localStorage.setItem("cookie_avviso", "1");
   }
   // Lo script è un IIFE da browser: gli si passano i global della finestra.
   new Function("document", "localStorage", BANNER_CODE)(window.document, window.localStorage);
@@ -161,8 +161,8 @@ function apriBanner(
 }
 
 describe("banner dei cookie", () => {
-  it("alla prima visita si vede subito", () => {
-    const { window, banner } = apriBanner();
+  it("alla prima visita si vede subito sulle pagine pubbliche", () => {
+    const { window, banner } = apriBanner({ url: "https://example.test/" });
     expect(banner).not.toBeNull();
     expect(banner!.hidden).toBe(false);
     expect(banner!.classList.contains("cookie-banner--visible")).toBe(true);
@@ -172,16 +172,23 @@ describe("banner dei cookie", () => {
   });
 
   it("«OK» registra la scelta, chiude il banner e non lo fa tornare", () => {
-    const { window, banner } = apriBanner();
+    const { window, banner } = apriBanner({ url: "https://example.test/" });
     (window.document.getElementById("cookie-ok") as unknown as HTMLElement).click();
     expect(banner!.hidden).toBe(true);
     expect(window.document.body.classList.contains("cookie-avviso-aperto")).toBe(false);
     expect(window.document.cookie).toContain("cookie_avviso=");
-    expect(window.localStorage.getItem("cookie_avviso")).toContain('"v":1');
+    expect(window.localStorage.getItem("cookie_avviso")).toBe("1");
 
     // Ricaricando la pagina la scelta resta: il banner non ricompare.
     const ricarica = apriBanner({ sceltaSalvata: true });
     expect(ricarica.banner!.hidden).toBe(true);
+  });
+
+  it("sul documento /cookie l'avviso non si apre da solo", () => {
+    const { window, banner } = apriBanner();
+    expect(banner!.hidden).toBe(true);
+    expect(banner!.classList.contains("cookie-banner--visible")).toBe(false);
+    expect(window.document.body.classList.contains("cookie-avviso-aperto")).toBe(false);
   });
 
   it("il banner ha solo «OK», senza un «Rimuovi» che non può rimuovere nulla", () => {
