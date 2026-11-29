@@ -143,6 +143,17 @@ describe("stile della pagina cookie", () => {
     }
   });
 
+  it("il contorno di fuoco dei bottoni resta leggibile anche a tema chiaro", () => {
+    // Il contorno è un colore pieno, non la sola ombra: sul tema chiaro deve
+    // usare l'accento scuro, che si stacca dal fondo quasi bianco del banner.
+    const site = css("site.css");
+    expect(site).toMatch(
+      /\.link-bottone:focus-visible \{\s*outline: 2px solid var\(--accent-ink\);\s*outline-offset: 3px;/,
+    );
+    const radice = site.match(/:root \{([\s\S]*?)\}/)?.[1] ?? "";
+    expect(radice).toContain("--accent-ink: #b4490a");
+  });
+
   it("su schermo stretto il banner resta compatto e la tabella si impila", () => {
     // In colonna flex-basis diventa altezza: senza il reset il banner cresce
     // fino a 400px e spinge OK in fondo allo schermo. La tabella a quattro
@@ -234,6 +245,32 @@ describe("banner dei cookie", () => {
     (window.document.getElementById("cookie-ok") as unknown as HTMLElement).click();
     expect(banner!.hidden).toBe(true);
     expect(rivedi.disabled).toBe(false);
+  });
+
+  it("«Rivedi l'avviso» porta il fuoco dentro l'avviso, non sul body", () => {
+    // Spegnendo il bottone il fuoco si perdeva e cadeva sul body: da tastiera
+    // non restava nessun punto da cui continuare.
+    const { window, banner } = apriBanner({
+      sceltaSalvata: true,
+      conControlli: true,
+    });
+    const rivedi = window.document.querySelector(
+      "[data-cookie-rivedi]",
+    ) as unknown as HTMLButtonElement;
+    rivedi.focus();
+    rivedi.click();
+
+    expect(banner!.hidden).toBe(false);
+    expect(window.document.activeElement).toBe(
+      window.document.getElementById("cookie-ok"),
+    );
+  });
+
+  it("alla prima visita l'avviso si apre senza rubare il fuoco", () => {
+    // Il fuoco entra nell'avviso solo quando lo chiede un clic: alla prima
+    // visita spostarlo fermerebbe chi sta già leggendo la pagina.
+    const { window } = apriBanner({ url: "https://example.test/" });
+    expect(window.document.activeElement).toBe(window.document.body);
   });
 
   it("«OK» registra la scelta, chiude il banner e non lo fa tornare", () => {

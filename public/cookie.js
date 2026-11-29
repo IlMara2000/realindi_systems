@@ -98,12 +98,16 @@
 
   // La classe sul body riserva spazio in fondo: il banner è fisso e senza
   // quel margine coprirebbe footer e ultimi bottoni della pagina.
-  function show() {
+  function show(opzioni) {
     const el = document.getElementById("cookie-banner");
     document.body.classList.add("cookie-avviso-aperto");
     el.hidden = false;
     el.classList.add("cookie-banner--visible");
     if (bottoneRivedi) bottoneRivedi.disabled = true;
+    // Aperto da «Rivedi l'avviso», il bottone appena spento perdeva anche il
+    // fuoco, che finiva sul body: chi usa la tastiera restava senza punto di
+    // ripresa. Il fuoco entra nell'avviso, sull'unico bottone che ha.
+    if (opzioni && opzioni.focus) el.querySelector("button").focus();
   }
 
   function hide() {
@@ -130,7 +134,7 @@
   // Controlli della pagina /cookie: restano raggiungibili anche dopo «OK»,
   // quando il banner è chiuso, e non richiedono una sessione aperta.
   bottoneRivedi = document.querySelector("[data-cookie-rivedi]");
-  if (bottoneRivedi) bottoneRivedi.addEventListener("click", show);
+  if (bottoneRivedi) bottoneRivedi.addEventListener("click", () => show({ focus: true }));
 
   const cancella = document.querySelector("[data-cookie-cancella]");
   if (cancella) {
