@@ -2197,6 +2197,11 @@ html::-webkit-scrollbar-corner {
   color: var(--muted);
 }
 
+/* Filo d'ombra tra due righe: separa senza aggiungere bordi al linguaggio. */
+.tabella-cookie__riga + .tabella-cookie__riga {
+  box-shadow: inset 0 1px 0 var(--shade);
+}
+
 .tabella-cookie__nome {
   font-family: var(--font-mono);
   font-size: 0.8rem;

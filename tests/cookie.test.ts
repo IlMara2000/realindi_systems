@@ -72,6 +72,14 @@ describe("rotta /cookie", () => {
     // che il bottone «Rivedi l'avviso» lo richiama.
     expect(sezione).toContain("alla prima visita della vetrina e del link in bio");
     expect(sezione).toContain("resta chiuso e si richiama con «Rivedi l'avviso»");
+    // Anche il tema salvato in localStorage fa parte dell'inventario.
+    expect(sezione).toContain("chiave theme");
+  });
+
+  it("la tabella elenca entrambi i cookie tecnici", async () => {
+    const text = await (await httpFetch(base + "/cookie")).text();
+    expect(text).toContain('<span class="tabella-cookie__nome">crm_session</span>');
+    expect(text).toContain('<span class="tabella-cookie__nome">cookie_avviso</span>');
   });
 
   it("la rotta non è un prefisso: /cookienon non serve la pagina", async () => {

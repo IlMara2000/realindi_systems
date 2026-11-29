@@ -54,8 +54,8 @@
         <section class="cookie-sezione">
           <h2 class="cookie-sezione__titolo">1. Cookie tecnici indispensabili</h2>
           <p class="cookie-sezione__descrizione">
-            Senza questi non funziona il sito. Non servono alcun consenso e
-            non vengono usati per profilazione.
+            Senza questi il sito funziona peggio o non ricorda le tue scelte.
+            Non servono alcun consenso e non vengono usati per profilazione.
           </p>
           <div class="tabella-cookie">
             <div class="tabella-cookie__intestazione">
@@ -75,6 +75,19 @@
                 12 ore dall'accesso; il logout la cancella.
               </div>
               <div class="tabella-cookie__colonna" data-etichetta="Proprietario">Server</div>
+            </div>
+            <div class="tabella-cookie__riga">
+              <div class="tabella-cookie__colonna" data-etichetta="Cookie">
+                <span class="tabella-cookie__nome">cookie_avviso</span>
+              </div>
+              <div class="tabella-cookie__colonna" data-etichetta="Finalità">
+                Ricorda che l'avviso sui cookie è stato letto; le preferenze si
+                gestiscono nella sezione 3.
+              </div>
+              <div class="tabella-cookie__colonna" data-etichetta="Scadenza">
+                30 giorni; la copia in <code>localStorage</code> non ha scadenza.
+              </div>
+              <div class="tabella-cookie__colonna" data-etichetta="Proprietario">Pagina</div>
             </div>
           </div>
         </section>
@@ -120,6 +133,12 @@
               <code>cookie_avviso</code> (30 giorni) e, con lo
               stesso contenuto, in <code>localStorage</code>, che
               non ha scadenza: resta finché non la cancelli qui sopra o
+              svuotando i dati del sito dal browser.
+            </li>
+            <li>
+              Sul sito pubblico <code>localStorage</code> conserva anche la
+              scelta del tema chiaro o scuro (chiave <code>theme</code>): è una
+              preferenza locale, non viene inviata al server e si cancella
               svuotando i dati del sito dal browser.
             </li>
           </ul>
