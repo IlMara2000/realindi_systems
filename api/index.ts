@@ -26,6 +26,9 @@ interface VercelResponse {
 const PAGE_ROUTES = new Map<string, string>([
   ["home", "/"],
   ["bio", "/bio"],
+  // Il documento cookie vive in public/pages/ come la vetrina: senza questo
+  // rewrite la pagina non sarebbe raggiungibile in produzione.
+  ["cookie", "/cookie"],
 ]);
 
 function notFound(res: VercelResponse): void {

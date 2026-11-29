@@ -1933,3 +1933,383 @@ html::-webkit-scrollbar-corner {
   transform: translateY(0);
   box-shadow: var(--inset-sm);
 }
+
+/* ============================================================ PAGINA COOKIE */
+/* Documento cookie: una pagina da leggere, non un pannello. Riusa il
+   linguaggio del sito (nessun bordo, solo rilievo e incavo) e la stessa
+   intestazione, così il passaggio dal sito al documento non si sente. */
+
+.page-cookie {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ------------------------------------------------------------ intestazione */
+/* Questi nomi sono locali al documento: la vetrina usa .topstrip e .topstrip-brand,
+   quindi restano sotto .page-cookie e non toccano il resto del sito. */
+.page-cookie .site-header {
+  padding: 1rem clamp(1rem, 4vw, 2.5rem) 0.4rem;
+}
+
+.page-cookie .site-header .container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.page-cookie .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.page-cookie .brand-logo {
+  display: block;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--raised-sm);
+}
+
+.page-cookie .brand-name {
+  white-space: nowrap;
+}
+
+.page-cookie .site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  align-items: center;
+}
+
+.page-cookie .site-nav a:not(.link-bottone) {
+  padding: 0.4rem 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--muted);
+}
+
+.page-cookie .site-nav a:not(.link-bottone):hover {
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- la pagina */
+.page__inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: clamp(1.2rem, 4vw, 2.5rem) clamp(1rem, 4vw, 2rem) 2.5rem;
+}
+
+.page__cookie {
+  padding: clamp(1.4rem, 4vw, 2.6rem);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--raised);
+}
+
+.page__aggiornato {
+  margin: 0 0 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.page__titolo {
+  margin: 0 0 0.7rem;
+  font-size: clamp(2rem, 5vw, 2.9rem);
+}
+
+.page__intro {
+  margin: 0 0 1.8rem;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.page__footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 2rem;
+}
+
+.page__footer a {
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+.page__footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ------------------------------------------------------ bottone che è link */
+/* Serve al banner (OK / Rimuovi) e al passaggio in testata: stesso rilievo
+   dei bottoni del sito, ma più piccolo. */
+.link-bottone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.1rem;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--surface);
+  border: 0;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--raised-sm);
+  cursor: pointer;
+  transition: box-shadow 0.18s ease, transform 0.18s ease, color 0.18s ease;
+}
+
+.link-bottone:hover {
+  color: var(--accent-ink);
+  box-shadow: var(--raised);
+  transform: translateY(-1px);
+}
+
+.link-bottone:active {
+  transform: translateY(0);
+  box-shadow: var(--inset-sm);
+}
+
+.link-bottone--ghost {
+  padding: 0.1rem 0;
+  color: var(--accent-ink);
+  background: none;
+  box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link-bottone--ghost:hover {
+  box-shadow: none;
+  transform: none;
+}
+
+.link-bottone--danger {
+  color: var(--red);
+}
+
+/* -------------------------------------------------------------- le sezioni */
+.cookie-sezione {
+  margin: 0 0 1rem;
+  padding: clamp(1rem, 3vw, 1.4rem);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--inset-sm);
+}
+
+.cookie-sezione:last-of-type {
+  margin-bottom: 0;
+}
+
+.cookie-sezione__titolo {
+  margin: 0 0 0.55rem;
+  font-size: 1.05rem;
+}
+
+.cookie-sezione__descrizione {
+  margin: 0 0 0.9rem;
+  color: var(--muted);
+}
+
+.cookie-sezione__descrizione:last-child {
+  margin-bottom: 0;
+}
+
+.cookie-sezione__elenco {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--muted);
+}
+
+.cookie-sezione__elenco li + li {
+  margin-top: 0.35rem;
+}
+
+.cookie-sezione__elenco a {
+  color: var(--accent-ink);
+}
+
+.cookie-sezione__azioni {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.cookie-sezione__dettaglio {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--inset-sm);
+}
+
+.cookie-sezione__dettaglio-titolo {
+  font-size: 0.85rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.cookie-sezione__codice {
+  margin: 0.75rem 0 0;
+  overflow-x: auto;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.page__cookie code,
+.page__cookie .code {
+  padding: 0.12em 0.4em;
+  border-radius: 6px;
+  background: var(--surface-hi);
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+
+/* ----------------------------------------------------- tabella dei cookie */
+.tabella-cookie {
+  margin-top: 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--inset-sm);
+  overflow-x: auto;
+}
+
+.tabella-cookie__intestazione,
+.tabella-cookie__riga {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 1fr) minmax(11rem, 1.7fr) minmax(7rem, 1fr) minmax(6rem, 0.7fr);
+  gap: 0.4rem 1rem;
+  align-items: start;
+  /* Sotto questa larghezza la tabella scorre in orizzontale invece di
+     comprimere le finalità in una colonna di parole spezzate. */
+  min-width: 34rem;
+  padding: 0.8rem 1rem;
+}
+
+.tabella-cookie__intestazione {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.tabella-cookie__riga {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.tabella-cookie__nome {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+
+/* ----------------------------------------------------------------- banner */
+/* Il banner lo costruisce /cookie.js e resta `hidden` finché la pagina non
+   lo accende: la regola esplicita su [hidden] evita che il display:flex qui
+   sotto lo faccia ricomparire. */
+.cookie-banner {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(0.75rem, 3vw, 1.5rem);
+  z-index: 60;
+  width: min(46rem, calc(100vw - 1.5rem));
+  opacity: 0;
+  transform: translate(-50%, 1rem);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.cookie-banner[hidden] {
+  display: none;
+}
+
+.cookie-banner--visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+
+.cookie-banner__body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem 1.2rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem clamp(1rem, 3vw, 1.4rem);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--raised);
+}
+
+.cookie-banner__text {
+  flex: 1 1 20rem;
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.cookie-banner__mark {
+  display: inline-block;
+  margin-right: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent-ink);
+}
+
+.cookie-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .cookie-banner__body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* In colonna il flex-basis di 20rem diventa un'altezza: senza questo il
+     paragrafo lascia un vuoto e spinge OK e Rimuovi in fondo allo schermo. */
+  .cookie-banner__text {
+    flex: 1 1 auto;
+  }
+
+  .cookie-banner__actions {
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cookie-banner {
+    transition: none;
+  }
+}

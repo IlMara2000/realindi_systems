@@ -241,6 +241,7 @@ const MIME: Record<string, string> = {
   "estimate.js": "text/javascript; charset=utf-8",
   "fiscal.js": "text/javascript; charset=utf-8",
   "site.js": "text/javascript; charset=utf-8",
+  "cookie.js": "text/javascript; charset=utf-8",
   "limiti-assistente.js": "text/javascript; charset=utf-8",
   "style.css": "text/css; charset=utf-8",
   "site.css": "text/css; charset=utf-8",
@@ -260,6 +261,7 @@ const STATIC_FILES = new Set([
   "/estimate.js",
   "/fiscal.js",
   "/site.js",
+  "/cookie.js",
   "/limiti-assistente.js",
   "/style.css",
   "/site.css",
@@ -661,6 +663,17 @@ async function handleGet(req: HandlerRequest): Promise<HandlerResponse> {
 
   const staticResponse = serveStatic(path);
   if (staticResponse) return staticResponse;
+
+  // Documento cookie: pagina pubblica, nessuna sessione. Il file sta in
+  // `public/pages/` come la vetrina, quindi non passa da STATIC_FILES.
+  if (path === "/cookie") {
+    try {
+      const html = readFileSync(new URL("../public/pages/cookie.html", import.meta.url));
+      return send(html, 200, "text/html; charset=utf-8");
+    } catch {
+      return sendError(404, "Pagina non trovata.");
+    }
+  }
 
   if (path === "/api/session") {
     return send({
