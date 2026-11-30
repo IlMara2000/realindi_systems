@@ -2263,10 +2263,13 @@ export async function handle(req: HandlerRequest): Promise<HandlerResponse> {
   // Prima di ensureDefaults(): quella funzione interroga il database e, con il
   // server irraggiungibile, bloccherebbe la richiesta per l'intero timeout di
   // Prisma (~75 s) — rendendo inutile il limite del controllo di salute.
-  if (req.method === "GET" && req.path === "/api/health") return databaseHealth();
+  if ((req.method === "GET" || req.method === "HEAD") && req.path === "/api/health") return databaseHealth();
   await ensureDefaults();
   try {
-    if (req.method === "GET") return await handleGet(req);
+    // HEAD risponde come GET: il corpo lo toglie il server (node:http, e Vercel),
+    // ma gli header restano quelli veri, così le verifiche sui file statici
+    // (ETag, Cache-Control) non ricevono un 404 falso.
+    if (req.method === "GET" || req.method === "HEAD") return await handleGet(req);
     if (req.method === "POST") return await handlePost(req);
     return sendError(404, "Risorsa non trovata.");
   } catch (err) {
