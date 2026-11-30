@@ -244,4 +244,16 @@ La lettura delle ricevute non dipende più da GitHub Actions: `functions/sdi-cro
 
 **Verifica.** Function deployata sul branch `production`: nei log del primo giro reale `ricevute SdI: giro <id>, PEC non collegata`; `POST` all'URL della function senza `Authorization` → `401 missing_header`. Prova del trigger con cron `* * * * *`, poi ripristinato a `*/30`. In locale contro il Neon: `/api/health` 200, `/cookie` 200.
 
-**Limiti.** Lo spegnimento del cron vale per il repository, non per la produzione: su Vercel restano le variabili del vecchio Prisma e `/api/health` risponde 503 finché non vengono aggiornate. Il workflow `migra-neon.yml` non è mai girato: su GitHub mancano i secret `DATABASE_URL` e `DIRECT_URL`.
+**Limiti al momento del commit.** Lo spegnimento del cron vale per il repository, non per la produzione: su Vercel restavano le variabili del vecchio Prisma e `/api/health` rispondeva 503. Il workflow `migra-neon.yml` non era mai girato perché su GitHub mancavano i secret `DATABASE_URL` e `DIRECT_URL`. Entrambe le cose sono state chiuse lo stesso giorno, nella sezione successiva.
+
+## Passaggio a Neon chiuso (30 novembre 2026)
+
+Produzione e preview parlano con Neon: su Vercel `DATABASE_URL` (endpoint con pooler) e `DIRECT_URL` (diretto) sono state sostituite in **Production**, e `/api/health` risponde `200 {"status":"ok"}` su `https://realindi.vercel.app`.
+
+Le **preview da Git** non usano quelle variabili: l'integrazione Neon crea un branch Neon per ogni branch git (`preview/feat/neon-functions`) e inietta `DATABASE_URL`, `DATABASE_URL_UNPOOLED` e `NEON_FUNCTION_SDICRON_BASE_URL` con ambito su quel branch, che hanno la precedenza. Le due variabili generali di preview sono state rimosse apposta: lasciandole, una preview qualsiasi avrebbe scritto sui dati di produzione.
+
+Su GitHub i secret `DATABASE_URL`, `DIRECT_URL` e `DATABASE_URL_TEST` ora esistono e `migra-neon.yml` è girato con successo (run 46453405471, 20 s) sul branch `feat/neon-functions`, che è stato pushato. Il database di test è `realindi_test` sul branch `production` di Neon.
+
+`scripts/diagnose-pooler.mjs` non è più legato a Prisma Postgres: ricava i due nomi dello stesso host Neon (con e senza `-pooler`) dall'URL, quindi la sorveglianza confronta endpoint pooled e diretto di Neon (`8/8` connessioni riuscite, `SELECT 1` in ~120 ms).
+
+**Limiti.** La suite intera contro Neon è lentissima (latenza ~120 ms per query: `tests/crm.test.ts` da solo impiega 220 s), quindi in locale resta `npm run test:locale` con il Postgres usa-e-getta; `.env` con `DATABASE_URL_TEST` su Neon serve per le prove di connessione e per la CI. Il branch `feat/neon-functions` è pushato ma non mergiato: `main` e la produzione continuano a girare con il codice precedente. La funzione `hello` è stata cancellata dal branch Neon; il suo URL può rispondere ancora per qualche minuto per il runtime residuo.
