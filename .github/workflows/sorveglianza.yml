@@ -46,7 +46,7 @@ jobs:
           fi
 
   pooler:
-    name: Pooler Prisma ed endpoint diretto
+    name: Pooler Neon ed endpoint diretto
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
