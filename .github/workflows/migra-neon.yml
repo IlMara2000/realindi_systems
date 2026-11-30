@@ -1,0 +1,74 @@
+# Migrazione del database Neon, avviata a mano.
+#
+# Serve a un caso solo: applicare `prisma/migrations` al database Neon e
+# dimostrare che la connessione funziona, senza che le stringhe di connessione
+# passino da una chat o da un file del repository. Le due URL stanno nei secret
+# del repository e GitHub non le restituisce mai in chiaro: qui arrivano solo
+# come variabili d'ambiente del job.
+#
+# Ordine voluto: prima `diagnose:db` (sola lettura, `SELECT 1`) e poi
+# `db:migrate`. Se le credenziali sono sbagliate o il server è irraggiungibile,
+# lo dice la diagnostica con host, latenza ed esito — invece di lasciare che sia
+# `migrate` a fallire a metà. Nessuna delle due scritture tocca la produzione:
+# agisce sul database indicato dai secret.
+#
+# Non c'è uno schedule: le migrazioni sono un passo esplicito, non un timer.
+name: Migrazione database Neon
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Due migrazioni in parallelo sullo stesso database si contenderebbero il lock
+# di `_prisma_migrations`: una sola alla volta.
+concurrency:
+  group: migrazione-neon
+  cancel-in-progress: false
+
+jobs:
+  migra:
+    name: Migra e verifica
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Mai stampate: GitHub maschera i valori dei secret nei log, e
+      # scripts/diagnose-db.ts redige comunque stringa di connessione e password.
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      DIRECT_URL: ${{ secrets.DIRECT_URL }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Dipendenze
+        run: npm ci
+
+      # Un secret assente arriva qui come stringa vuota: meglio fermarsi subito
+      # con un messaggio chiaro che far fallire Prisma con un errore di URL.
+      - name: Secret presenti
+        run: |
+          if [ -z "${DATABASE_URL:-}" ] || [ -z "${DIRECT_URL:-}" ]; then
+            echo "::error::mancano i secret DATABASE_URL e/o DIRECT_URL nel repository"
+            exit 1
+          fi
+
+      # Sola lettura: prova entrambi gli endpoint e dice host, latenza ed esito
+      # (piano bloccato, credenziali rifiutate, rete non raggiungibile).
+      - name: Diagnostica connessione
+        run: npm run diagnose:db
+
+      # Applica le migrazioni versionate. `scripts/migrate.ts` usa DIRECT_URL
+      # quando c'è, perché il pooler non conserva lo stato di sessione che
+      # Migrate richiede.
+      - name: Applica le migrazioni
+        run: npm run db:migrate
+
+      # Rilettura dopo la migrazione: se qui è verde, il database risponde ed è
+      # aggiornato. È il controllo che rende utile il run.
+      - name: Verifica dopo la migrazione
+        run: npm run diagnose:db
