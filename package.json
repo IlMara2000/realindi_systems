@@ -8,7 +8,7 @@
     "dev": "tsx scripts/dev-server.ts",
     "generate": "prisma generate && esbuild generated/prisma/client.ts --bundle --format=esm --platform=node --packages=external --outfile=generated/prisma/client.js",
     "build": "npm run generate && tsc --noEmit",
-    "test": "vitest run",
+    "test": "bash scripts/test-locale.sh --suite",
     "test:e2e": "playwright test",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:check": "tsx scripts/check-migrations.ts",
