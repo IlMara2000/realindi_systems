@@ -20,6 +20,9 @@ describe("SdI: avviso cron fermo", () => {
     const html = fn({ at: vecchia, ok: true, updated: 0, ignorate: 0, superate: 0, error: "" });
     expect(html).toContain("Il cron non sta girando");
     expect(html).toContain("90 minuti");
+    // Lo schedule non è più su GitHub: l'avviso deve mandare al trigger Neon.
+    expect(html).toContain("Controlla il trigger «sdi-ogni-mezzora» su Neon");
+    expect(html).not.toContain("workflow «Lettura ricevute SdI»");
   });
 
   it("non mostra l'avviso se l'ultima lettura è recente", () => {

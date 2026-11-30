@@ -3,6 +3,16 @@
 # migrazioni, esegue il controllo di allineamento e la suite. Non modifica
 # .env: le variabili valgono solo per questa esecuzione.
 #
+# Due modalità:
+#  - senza argomenti (`npm run test:locale`): migrazioni, controllo di
+#    allineamento e suite su un Postgres usa-e-getta;
+#  - `--suite` (`npm test`): se il database indicato da DATABASE_URL_TEST
+#    risponde lo si usa così com'è — è il caso della CI, che esporta la
+#    variabile nell'ambiente e ha il suo servizio Postgres — altrimenti si
+#    avvia un Postgres usa-e-getta e ci si gira la sola suite (le migrazioni le
+#    applica tests/global-setup.ts). Senza questo, un `npm test` con il .env
+#    che punta a un database spento falliva subito con «connection refused».
+#
 # Due modi, scelti in automatico:
 #  - Docker presente: container `postgres:17` sulla porta 5432 (o PORTA_PG);
 #  - Docker assente: il PostgreSQL 17 di Homebrew, in un cluster temporaneo su
@@ -15,6 +25,11 @@
 # startup». Non è un dettaglio cosmetico: senza, `pg_ctl start` fallisce.
 set -euo pipefail
 
+SOLO_SUITE=0
+if [ "${1:-}" = "--suite" ]; then
+  SOLO_SUITE=1
+fi
+
 NOME="realindi-pg-test"
 AVVIATO=0
 MODO=""
@@ -25,6 +40,39 @@ URL=""
 # ascolto (il 5432 dell'utente, per esempio).
 porta_libera() {
   node -e 'const s = require("node:net").createServer(); s.listen(0, "127.0.0.1", () => { console.log(s.address().port); s.close(); });'
+}
+
+# Vero se il database di test configurato accetta connessioni. Guarda l'ambiente
+# e poi il .env, con la stessa precedenza di tests/test-db.ts. Non stampa nulla:
+# l'URL contiene la password. Basta il socket TCP, senza autenticarsi.
+db_test_raggiungibile() {
+  node -e '
+    const fs = require("node:fs");
+    const net = require("node:net");
+    const { parse } = require("dotenv");
+    let url = process.env.DATABASE_URL_TEST && process.env.DATABASE_URL_TEST.trim();
+    if (!url) {
+      try {
+        url = (parse(fs.readFileSync(".env")).DATABASE_URL_TEST || "").trim();
+      } catch {
+        url = "";
+      }
+    }
+    if (!url) process.exit(1);
+    let hostname, porta;
+    try {
+      ({ hostname } = new URL(url));
+      porta = Number(new URL(url).port || 5432);
+    } catch {
+      process.exit(1);
+    }
+    const socket = net.connect({ host: hostname, port: porta });
+    socket.setTimeout(1500);
+    socket.once("connect", () => { socket.destroy(); process.exit(0); });
+    const no = () => { socket.destroy(); process.exit(1); };
+    socket.once("error", no);
+    socket.once("timeout", no);
+  '
 }
 
 pulisci() {
@@ -144,6 +192,17 @@ MESSAGGIO
   URL="postgresql://postgres:postgres@127.0.0.1:${porta}/postgres"
 }
 
+# In modalità suite la CI (e chi punta DATABASE_URL_TEST a un database già
+# pronto) non deve avviare niente: si usa quello che risponde.
+if [ "$SOLO_SUITE" = "1" ]; then
+  if db_test_raggiungibile; then
+    echo "Suite sul database già indicato da DATABASE_URL_TEST."
+    npx vitest run
+    exit 0
+  fi
+  echo "DATABASE_URL_TEST non risponde: avvio un Postgres 17 usa-e-getta."
+fi
+
 if command -v docker >/dev/null 2>&1; then
   avvia_docker
 else
@@ -158,6 +217,8 @@ export DATABASE_URL="$URL"
 export DATABASE_URL_TEST="$URL"
 export DIRECT_URL="$URL"
 
-npm run db:migrate
-npm run db:check
-npm test
+if [ "$SOLO_SUITE" = "0" ]; then
+  npm run db:migrate
+  npm run db:check
+fi
+npx vitest run

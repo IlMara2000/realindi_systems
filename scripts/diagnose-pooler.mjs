@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Confronta l'endpoint pooled (pooled.db.prisma.io) con quello diretto
-// (db.prisma.io) usando la stessa credenziale. Sola lettura: esegue SELECT 1,
+// Confronta i due nomi della stessa istanza Neon — quello pooled (`-pooler`) e
+// quello diretto — usando la stessa credenziale. Sola lettura: esegue SELECT 1,
 // non crea né elimina nulla. Le credenziali sono mascherate nell'output.
 //
 // Uso: node scripts/diagnose-pooler.mjs [tentativi-per-endpoint]   (default 5)
@@ -17,7 +17,14 @@ import { Client } from "pg";
 const ATTEMPTS = Number(process.argv[2] ?? 5);
 const CONNECT_TIMEOUT_MS = 15_000;
 const PAUSE_MS = 500;
-const HOSTS = ["pooled.db.prisma.io", "db.prisma.io"];
+/** I due nomi della stessa istanza Neon: con il suffisso `-pooler` e senza. */
+function conPooler(hostname) {
+  return hostname.includes("-pooler.") ? hostname : hostname.replace(/^([^.]+)\./, "$1-pooler.");
+}
+
+function senzaPooler(hostname) {
+  return hostname.includes("-pooler.") ? hostname.replace("-pooler.", ".") : hostname;
+}
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -140,9 +147,20 @@ async function main() {
     return;
   }
 
-  console.log(`# Diagnostica pooler Prisma - ${new Date().toISOString()}`);
+  console.log(`# Diagnostica pooler Neon - ${new Date().toISOString()}`);
   console.log(`# node ${process.version} - ${process.platform} ${process.arch}`);
   console.log(`# tentativi per endpoint: ${ATTEMPTS}\n`);
+
+  // Gli endpoint da confrontare si ricavano dall'URL: Neon esprime pooled e
+  // diretto con lo stesso host, più o meno il suffisso `-pooler`.
+  const HOSTS = [
+    ...new Set(
+      targets.flatMap((target) => {
+        const hostname = new URL(target.raw).hostname;
+        return [senzaPooler(hostname), conPooler(hostname)];
+      }),
+    ),
+  ];
 
   console.log("## DNS");
   const dnsResults = [];
