@@ -22,6 +22,9 @@
     "vercel-build": "npm run generate && tsc --noEmit"
   },
   "dependencies": {
+    "@neon/config": "^1.14.8",
+    "@neon/env": "^2.1.11",
+    "@neon/functions": "^0.11.0",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@simplewebauthn/server": "^14.1.0",

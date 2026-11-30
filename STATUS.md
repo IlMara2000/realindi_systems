@@ -156,7 +156,7 @@ Migrazione: `prisma/migrations/20261125193000_sdi_ordine_notifiche` (colonna `in
 
 ## Lettura automatica delle ricevute SdI (25 novembre 2026)
 
-Le ricevute non hanno più bisogno del pulsante: `POST /api/sdi/cron` rilegge la PEC e aggiorna gli stati, e `.github/workflows/ricevute-sdi.yml` la chiama ogni 30 minuti (più `workflow_dispatch`).
+Le ricevute non hanno più bisogno del pulsante: `POST /api/sdi/cron` rilegge la PEC e aggiorna gli stati, e `.github/workflows/ricevute-sdi.yml` la chiama ogni 30 minuti (più `workflow_dispatch`). Dal 30 novembre 2026 lo schedule è del trigger Neon: vedi la sezione in fondo.
 
 **Autorizzazione.** La rotta sta fra quelle senza sessione — la chiama un cron, non un browser — e accetta solo `Authorization: Bearer <CRON_SECRET>`, confrontato con `timingSafeEqualStr`. Se `CRON_SECRET` non è impostata sul server la rotta resta **chiusa** (401): un deploy senza la variabile non espone la lettura. La 401 non distingue assente, sbagliata o di lunghezza diversa. Con PEC non collegata risponde `200 {ok:true, skipped:"not_configured"}`, così il workflow non fallisce ogni mezz'ora per una cosa che si sistema dalle Impostazioni.
 
@@ -233,3 +233,15 @@ Come funziona:
 **Verifica.** `npm run generate`, `npx tsc --noEmit` → 0, `node --check public/app.js` ok. Migrazione `20261127120000_passkey` applicata sul Postgres locale (porta 5439). Sul server vero in locale: `/api/session` risponde `passkey:false` prima della registrazione; `/api/passkey/register/options` senza sessione rifiuta, con sessione restituisce la sfida con `rp.id = localhost` e la riga compare in `passkey_challenges`; una registrazione con una sfida inesistente risponde «Richiesta scaduta»; senza passkey `/api/passkey/login/options` risponde «Nessuna passkey registrata: entra con la password»; `/api/state` contiene `passkey: []`. `/api/session` e `/api/state` restano serviti anche se la tabella non esiste ancora, così la pagina di accesso non si rompe prima della migrazione.
 
 **Limiti dichiarati.** La cerimonia vera (Face ID o impronta) non è stata eseguita: serve un autenticatore fisico, quindi registrazione e accesso vanno provati dal telefono o dal Mac. In produzione la migrazione non è ancora applicata perché l'account Prisma è bloccato (`planLimitReached`): va eseguita con `npm run db:migrate` subito dopo lo sblocco, prima di usare le passkey.
+
+## Lettura delle ricevute su Neon, cron GitHub spento (30 novembre 2026)
+
+Il database del progetto è passato da Prisma Postgres a **Neon Free**: `DATABASE_URL` punta all'endpoint con pooler, `DATABASE_URL_UNPOOLED` a quello diretto, che `scripts/migrate.ts` usa come `DIRECT_URL` perché il pooler in transaction mode non tiene lo stato di sessione che Migrate richiede. Le 17 migrazioni sono applicate al branch `production`.
+
+La lettura delle ricevute non dipende più da GitHub Actions: `functions/sdi-cron.ts` è una Neon Function (`sdicron` in `neon.ts`) con il trigger `sdi-ogni-mezzora` (`*/30 * * * *`); importa `configurata()` e `aggiornaEsiti()` da `src/sdi.ts` ed esegue lo stesso lavoro di `POST /api/sdi/cron`.
+
+`.github/workflows/ricevute-sdi.yml` non ha più lo `schedule` e resta solo `workflow_dispatch`: due scheduler ogni 30 minuti rileggevano la stessa casella due volte. L'avviso «Il cron non sta girando» in Impostazioni ora rimanda al trigger su Neon invece che al workflow. Le due strade chiamano la stessa `aggiornaEsiti()`, quindi `sdi_sync` continua a dire quando è avvenuta l'ultima lettura e il pannello non cambia comportamento.
+
+**Verifica.** Function deployata sul branch `production`: nei log del primo giro reale `ricevute SdI: giro <id>, PEC non collegata`; `POST` all'URL della function senza `Authorization` → `401 missing_header`. Prova del trigger con cron `* * * * *`, poi ripristinato a `*/30`. In locale contro il Neon: `/api/health` 200, `/cookie` 200.
+
+**Limiti.** Lo spegnimento del cron vale per il repository, non per la produzione: su Vercel restano le variabili del vecchio Prisma e `/api/health` risponde 503 finché non vengono aggiornate. Il workflow `migra-neon.yml` non è mai girato: su GitHub mancano i secret `DATABASE_URL` e `DIRECT_URL`.

@@ -2215,7 +2215,7 @@ function sdiLastLettura(l) {
   // informativa che segue.
   const etaMs = Date.now() - new Date(l.at).getTime();
   if (Number.isFinite(etaMs) && etaMs > SDI_CRON_FERMO_MINUTI * 60 * 1000) {
-    return `<div class="callout danger"><strong>Il cron non sta girando</strong> · ${quando}<p>L'ultima lettura delle ricevute risale a oltre ${SDI_CRON_FERMO_MINUTI} minuti fa, mentre il cron la esegue ogni 30. Controlla il workflow «Lettura ricevute SdI» su GitHub e la variabile CRON_SECRET su Vercel.</p></div>`;
+    return `<div class="callout danger"><strong>Il cron non sta girando</strong> · ${quando}<p>L'ultima lettura delle ricevute risale a oltre ${SDI_CRON_FERMO_MINUTI} minuti fa, mentre il cron la esegue ogni 30. Controlla il trigger «sdi-ogni-mezzora» su Neon e la variabile CRON_SECRET su Vercel.</p></div>`;
   }
   const conta = [`${l.updated} aggiornate`, `${l.ignorate} senza fattura`, `${l.superate} più vecchie di quelle registrate`].join(", ");
   return `<p class="hint"><strong>Ultima lettura delle ricevute:</strong> ${quando} · ${esc(conta)} <span class="muted">(solo le notifiche nuove di quel giro)</span></p>`;

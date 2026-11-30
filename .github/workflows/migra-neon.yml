@@ -57,6 +57,23 @@ jobs:
             exit 1
           fi
 
+      # Un secret vecchio migrerebbe il database sbagliato: se l'host è ancora
+      # db.prisma.io ci si ferma invece di applicare le migrazioni lì. Si guarda
+      # l'host, mai la credenziale, e si controllano entrambe le variabili
+      # perché `scripts/migrate.ts` usa DIRECT_URL quando c'è.
+      - name: Il database non è Prisma Postgres
+        run: |
+          for nome in DATABASE_URL DIRECT_URL; do
+            host=$(printf '%s' "${!nome}" | sed -E 's#^[a-zA-Z][a-zA-Z0-9+.-]*://([^@/]*@)?([^/:?]+).*#\2#')
+            echo "$nome → host ${host:-?}"
+            case "$host" in
+              db.prisma.io|*.prisma.io)
+                echo "::error::$nome punta ancora a Prisma Postgres ($host): aggiorna il secret con l'URL Neon"
+                exit 1
+                ;;
+            esac
+          done
+
       # Sola lettura: prova entrambi gli endpoint e dice host, latenza ed esito
       # (piano bloccato, credenziali rifiutate, rete non raggiungibile).
       - name: Diagnostica connessione

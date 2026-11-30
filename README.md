@@ -117,13 +117,17 @@ npm run build     # generate + tsc (senza database)
 
 ### Test in locale senza il database cloud
 
-La suite e il controllo delle migrazioni hanno bisogno di un database. In CI usano un Postgres 17 effimero; in locale si fa lo stesso, invece di puntare all'istanza Prisma Postgres:
+La suite (`npm test`) e il controllo delle migrazioni hanno bisogno di un database PostgreSQL. In CI girano su un Postgres 17 effimero; in locale si fa lo stesso, invece di puntare all'istanza Prisma Postgres.
 
 ```sh
 npm run test:locale
 ```
 
-Lo script avvia un Postgres 17 usa-e-getta, esporta `DATABASE_URL`, `DATABASE_URL_TEST` e `DIRECT_URL` verso di lui — anche `DIRECT_URL`, altrimenti `db:migrate` e `db:check` userebbero quella del `.env`, cioè il database remoto — esegue `db:migrate`, `db:check` e `npm test`, e infine lo ferma e lo cancella. Con Docker è un container `postgres:17` sulla porta 5432, riusato se già attivo. Senza Docker usa il **PostgreSQL 17 di Homebrew** in un cluster temporaneo su una porta libera, avviato con `LC_ALL=C` (con un altro locale, su macOS, il postmaster non parte). `PORTA_PG=5433` forza la porta.
+Lo script avvia un Postgres 17 usa-e-getta, esporta `DATABASE_URL`, `DATABASE_URL_TEST` e `DIRECT_URL` verso di lui — anche `DIRECT_URL`, altrimenti `db:migrate` e `db:check` userebbero quella del `.env`, cioè il database remoto — esegue `db:migrate`, `db:check` e `npm test`, e infine lo ferma e lo cancella.
+
+**Quando usarlo.** Se l'account Prisma è al limite del piano il `npm test` normale si blocca su `planLimitReached` / `P1001: Can't reach database server at pooled.db.prisma.io:5432`; in quel caso la via locale è l'unico modo per validare la suite senza workaround. Il blocco è una limitazione del piano, non un bug della suite — la via locale la salva, non cambia il suo comportamento.
+
+Con Docker è un container `postgres:17` sulla porta 5432, riusato se già attivo. Senza Docker usa il **PostgreSQL 17 di Homebrew** in un cluster temporaneo su una porta libera, avviato con `LC_ALL=C` (con un altro locale, su macOS, il postmaster non parte). `PORTA_PG=5433` forza la porta.
 
 Il file `.env` non viene modificato: le variabili valgono solo per quella esecuzione. Puntare i test all'endpoint diretto del database cloud non è una scorciatoia consigliata: le connessioni dirette sono limitate dal piano, la suite ne apre più di una in parallelo e ogni esecuzione crea database temporanei.
 
@@ -227,7 +231,7 @@ Da tenere presente:
 
 Questa versione è pronta per una prova locale; il progetto complessivo resta in sviluppo.
 
-- È presente la generazione XML TD01/FPR12 per emittenti italiani e clienti imprese/privati, con controlli applicativi e schema XSD 1.2.3, e la **trasmissione allo SdI via PEC**: con la casella PEC collegata in Impostazioni il file parte appena numerato verso sdi01@pec.fatturapa.it, e le notifiche (consegna, scarto, mancata consegna, esito committente) rilette dalla stessa casella aggiornano lo stato della fattura. La lettura può girare da sola ogni 30 minuti con `POST /api/sdi/cron`, protetta dal segreto `CRON_SECRET` e richiamata da `.github/workflows/ricevute-sdi.yml`, sugli ultimi 30 giorni di posta. **La validazione non equivale a correttezza tributaria certificata**. Restano fuori la conservazione a norma e i flussi PA/FPA12; il codice destinatario è del destinatario e non viene generato dal gestionale. Il supporto di PA, altre giurisdizioni, note di credito e casistiche societarie/fiscali speciali resta da completare; vedi [fonti e perimetro](schemas/SOURCES.md).
+- È presente la generazione XML TD01/FPR12 per emittenti italiani e clienti imprese/privati, con controlli applicativi e schema XSD 1.2.3, e la **trasmissione allo SdI via PEC**: con la casella PEC collegata in Impostazioni il file parte appena numerato verso sdi01@pec.fatturapa.it, e le notifiche (consegna, scarto, mancata consegna, esito committente) rilette dalla stessa casella aggiornano lo stato della fattura. La lettura può girare da sola ogni 30 minuti: il trigger schedulato di Neon (`neon.ts`, `functions/sdi-cron.ts`) esegue lo stesso lavoro di `POST /api/sdi/cron`, protetto dal segreto `CRON_SECRET`, sugli ultimi 30 giorni di posta; `.github/workflows/ricevute-sdi.yml` resta per forzare un giro a mano. **La validazione non equivale a correttezza tributaria certificata**. Restano fuori la conservazione a norma e i flussi PA/FPA12; il codice destinatario è del destinatario e non viene generato dal gestionale. Il supporto di PA, altre giurisdizioni, note di credito e casistiche societarie/fiscali speciali resta da completare; vedi [fonti e perimetro](schemas/SOURCES.md).
 - L'archivio documentale è memorizzazione locale con backup, non un servizio di conservazione a norma.
 - Il link di prenotazione è utilizzabile dai clienti tramite tunnel HTTPS, ma dipende dal computer acceso: non è un servizio sempre disponibile e l'indirizzo temporaneo cambia a ogni avvio. Un dominio stabile richiede un tunnel con nome su un dominio proprio, oppure il trasferimento dell'app su un server sempre attivo. Non esporre direttamente la porta HTTP su Internet.
 - Non sono configurate email automatiche, promemoria, videoconferenze o sincronizzazione bidirezionale Google/Outlook. Il download `.ics` permette l'importazione manuale dell'evento.

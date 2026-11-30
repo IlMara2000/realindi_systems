@@ -1,25 +1,24 @@
-# Lettura automatica delle ricevute SdI: ogni mezz'ora la funzione chiama
-# /api/sdi/cron, che rilegge la PEC (ultimi 30 giorni) e aggiorna lo stato
-# delle fatture. Separato da verifica.yml (codice) e sorveglianza.yml (salute).
+# Lettura delle ricevute SdI a richiesta: chiama POST /api/sdi/cron, che
+# rilegge la PEC (ultimi 30 giorni) e aggiorna lo stato delle fatture.
+# Separato da verifica.yml (codice) e sorveglianza.yml (salute).
 #
-# Serve la variabile di repository PROD_URL e il secret CRON_SECRET: Su Vercel
-# la stessa variabile permette anche di usare il cron nativo, ma su piano Hobby
-# la frequenza minima è una volta al giorno.
+# Non ha più uno schedule: la lettura ogni mezz'ora la fa il trigger
+# «sdi-ogni-mezzora» delle Neon Functions (neon.ts), che esegue lo stesso
+# lavoro accanto al database. Due scheduler sugli stessi 30 minuti rileggevano
+# la casella due volte; questo workflow resta per forzarne un giro subito.
+#
+# Serve la variabile di repository PROD_URL e il secret CRON_SECRET.
 name: Lettura ricevute SdI
 
 on:
-  schedule:
-    # GitHub non garantisce la puntualità: con */30 aspettarsi ritardi di
-    # 10-20 minuti. Le notifiche SdI arrivano entro pochi giorni, quindi un
-    # ritardo così non cambia nulla.
-    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 # Due letture insieme non fanno danni (la casella viene riletta intera e gli
-# stati non regrediscono), ma non serve accavallarle.
+# stati non regrediscono), ma non serve accavallarle: vale anche fra questo
+# workflow e il trigger Neon.
 concurrency:
   group: ricevute-sdi
   cancel-in-progress: false
