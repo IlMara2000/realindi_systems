@@ -96,9 +96,11 @@ describe("routing sito", () => {
     expect(r.text).toContain('<script src="/site.js"></script>');
   });
 
-  // La card social riusa og:title: se diverge dal titolo della pagina, nei
-  // social compare una promessa diversa da quella che si legge aprendo il link.
-  it("ogni pagina pubblica ha og:title uguale al <title>", async () => {
+  // La card social riusa og:title e og:description: se divergono dai tag della
+  // pagina, nei social compare una promessa diversa da quella che si legge
+  // aprendo il link. Qui si controlla che i titoli coincidano e che le due
+  // description esistano e non siano vuote.
+  it("ogni pagina pubblica ha og:title uguale al <title> e le description piene", async () => {
     const pages = [
       "/",
       "/bio",
@@ -118,6 +120,12 @@ describe("routing sito", () => {
 
       const ogTitle = /<meta[^>]*property=["']og:title["'][^>]*content=["']([^"']*)["']/.exec(text)?.[1]?.trim();
       expect(ogTitle, `${path}: og:title diverso dal <title>`).toBe(title);
+
+      const description = /<meta[^>]*name=["']description["'][^>]*content=["']([^"']*)["']/.exec(text)?.[1]?.trim();
+      expect(description, `${path}: name="description" mancante o vuota`).toBeTruthy();
+
+      const ogDescription = /<meta[^>]*property=["']og:description["'][^>]*content=["']([^"']*)["']/.exec(text)?.[1]?.trim();
+      expect(ogDescription, `${path}: og:description mancante o vuota`).toBeTruthy();
     }
   });
 
