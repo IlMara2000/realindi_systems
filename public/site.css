@@ -1005,6 +1005,7 @@ html::-webkit-scrollbar-corner {
 }
 
 .bio-card {
+  position: relative;
   background: var(--surface);
   border-radius: 30px;
   box-shadow: var(--raised);
@@ -1030,11 +1031,29 @@ html::-webkit-scrollbar-corner {
   letter-spacing: -0.02em;
 }
 
-.bio-tagline {
-  margin: 0;
+/* Il cambio tema sta nell'angolo: al centro interromperebbe il discorso
+   fra la promessa e l'azione. */
+.bio-card .theme-toggle {
+  position: absolute;
+  top: 1.15rem;
+  right: 1.15rem;
+}
+
+.bio-name {
+  margin: 0.4rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--muted);
-  font-size: 0.96rem;
-  max-width: 32ch;
+}
+
+.bio-tagline {
+  margin: 0.9rem 0 0;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.5;
+  max-width: 30ch;
   margin-inline: auto;
 }
 
@@ -1093,14 +1112,6 @@ html::-webkit-scrollbar-corner {
   text-transform: uppercase;
   color: var(--muted);
   margin: 0 0 0.75rem;
-}
-
-.bio-about {
-  color: var(--ink);
-  line-height: 1.7;
-  font-size: 0.95rem;
-  max-width: 60ch;
-  margin: 0 auto;
 }
 
 .bio-contact {
@@ -1195,6 +1206,151 @@ html::-webkit-scrollbar-corner {
   border-radius: var(--radius-sm);
   box-shadow: var(--inset-sm);
   padding: 1.3rem;
+}
+
+/* --- soglia: azione unica, offerte come esiti, prove, metodo --------------- */
+.bio-cta {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 1.5rem;
+}
+
+.bio-cta-note {
+  margin: 0.7rem auto 0;
+  max-width: 28ch;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.bio-status {
+  margin: 1.3rem auto 0;
+  padding: 0.7rem 0.9rem;
+  max-width: 30ch;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+  background: var(--surface);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--inset-sm);
+}
+
+.bio-offers,
+.bio-works,
+.bio-method {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bio-offers {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.bio-offers li {
+  padding: 0.95rem 1.1rem;
+  text-align: left;
+  background: var(--surface);
+  border-radius: 20px;
+  box-shadow: var(--raised-sm);
+}
+
+.bio-offers h3 {
+  margin: 0 0 0.2rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.bio-offers p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.bio-works {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.bio-works a {
+  display: grid;
+  gap: 0.12rem;
+  padding: 0.95rem 1.05rem;
+  text-align: left;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: 18px;
+  box-shadow: var(--raised-sm);
+  transition: box-shadow 0.18s ease, color 0.18s ease;
+}
+
+.bio-works a:hover {
+  color: var(--accent-ink);
+  box-shadow: var(--raised);
+  text-decoration: none;
+}
+
+.bio-works a:active {
+  box-shadow: var(--inset-sm);
+}
+
+.bio-works strong {
+  font-size: 0.95rem;
+}
+
+.bio-works span {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.bio-works .bio-work-tag {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+.bio-method {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.bio-method li {
+  padding: 0.65rem 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  text-align: center;
+  background: var(--surface);
+  border-radius: 14px;
+  box-shadow: var(--inset-sm);
+}
+
+.bio-method b {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--accent-ink);
+}
+
+.bio-contact-note {
+  margin: 0.8rem auto 0;
+  max-width: 32ch;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.bio-contact-note a {
+  color: var(--accent-ink);
 }
 
 .bio-actions {

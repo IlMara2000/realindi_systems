@@ -776,6 +776,11 @@
         .filter((l) => l && l.visible !== false)
         .sort((a, b) => a.order - b.order);
 
+      // Senza link sparisce anche il titolo della sezione: un «Link» seguito da
+      // un messaggio di vuoto fa sembrare la pagina incompleta.
+      const linksSection = document.getElementById("bio-links-section");
+      if (linksSection) linksSection.hidden = visible.length === 0;
+
       if (visible.length === 0) {
         const empty = document.createElement("p");
         empty.className = "bio-empty";
