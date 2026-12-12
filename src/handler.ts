@@ -1239,6 +1239,14 @@ async function handlePost(req: HandlerRequest): Promise<HandlerResponse> {
 
   // ------------------------------------------------------------ pubblici
   if (path === "/api/setup" || path === "/api/login") {
+    // La configurazione iniziale non è una rotta pubblica: senza il permesso
+    // esplicito sul server, il primo visitatore di un deploy nuovo poteva
+    // scegliere lui la password del workspace.
+    if (path === "/api/setup" && (process.env.CRM_ALLOW_SETUP ?? "").trim() !== "1")
+      return sendError(
+        403,
+        "Configurazione iniziale disattivata. Imposta CRM_ALLOW_SETUP=1 sul server, crea l'account e poi rimuovi la variabile.",
+      );
     const password = requiredField(d, "password", 256);
     if (path === "/api/setup") {
       if (await hasPassword()) throw new Invalid("Configurazione già completata.");
