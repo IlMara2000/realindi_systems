@@ -96,6 +96,31 @@ describe("routing sito", () => {
     expect(r.text).toContain('<script src="/site.js"></script>');
   });
 
+  // La card social riusa og:title: se diverge dal titolo della pagina, nei
+  // social compare una promessa diversa da quella che si legge aprendo il link.
+  it("ogni pagina pubblica ha og:title uguale al <title>", async () => {
+    const pages = [
+      "/",
+      "/bio",
+      "/lavori/tradulimba",
+      "/lavori/fenix-suite",
+      "/lavori/ecomuseo-delle-culture",
+      "/lavori/bleachwears",
+      "/lavori/uttf",
+    ];
+
+    for (const path of pages) {
+      const { status, text } = await get(path);
+      expect(status, path).toBe(200);
+
+      const title = /<title>([^<]*)<\/title>/.exec(text)?.[1]?.trim();
+      expect(title, `${path}: <title> mancante`).toBeTruthy();
+
+      const ogTitle = /<meta[^>]*property=["']og:title["'][^>]*content=["']([^"']*)["']/.exec(text)?.[1]?.trim();
+      expect(ogTitle, `${path}: og:title diverso dal <title>`).toBe(title);
+    }
+  });
+
   it("site.css dichiara i colori del marchio e le ombre neumorphic", async () => {
     const css = await get("/site.css");
     expect(css.text).toContain("--brand: #141418");
