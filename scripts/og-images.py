@@ -113,8 +113,9 @@ def bio() -> None:
     d.text((M, 268), "REALINDI SYSTEMS", font=font("bold", 76), fill=fg)
 
     f_tag = font("regular", 27)
-    d.text((M, 380), "Sviluppo software, gestionali, CRM,", font=f_tag, fill=dim)
-    d.text((M, 418), "automazioni e consulenza su misura.", font=f_tag, fill=dim)
+    d.text((M, 380), "Trasformo problemi di lavoro", font=f_tag, fill=dim)
+    d.text((M, 418), "in software semplice da usare.", font=f_tag, fill=dim)
+    d.text((M, 456), "Te lo mostro mentre nasce.", font=f_tag, fill=dim)
 
     d.rectangle([M, 540, W - M, 542], fill=(58, 63, 74))
     f_small = font("regular", 19)
