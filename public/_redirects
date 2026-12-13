@@ -1,0 +1,8 @@
+# Equivalente statico dei rewrite di vercel.json per la vetrina.
+# /api/*, /app, /book/*, /l/* restano fuori: sono CRM/server, su Vercel.
+/ /pages/index.html 200
+/bio /pages/bio.html 200
+/cookie /pages/cookie.html 200
+/lavori/:slug /lavori/:slug.html 200
+/index.html / 302
+/bio.html /bio 302
