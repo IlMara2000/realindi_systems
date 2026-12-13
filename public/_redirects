@@ -1,8 +1,11 @@
 # Equivalente statico dei rewrite di vercel.json per la vetrina.
 # /api/*, /app, /book/*, /l/* restano fuori: sono CRM/server, su Vercel.
-/ /pages/index.html 200
-/bio /pages/bio.html 200
-/cookie /pages/cookie.html 200
-/lavori/:slug /lavori/:slug.html 200
+# Destinazioni SENZA .html: Pages applica i clean URL e redirige (308)
+# *.html verso la forma senza estensione; un rewrite 200 verso *.html
+# espone /pages/... e su /lavori/:slug crea un loop. /lavori/:slug non
+# serve: i clean URL servono gia' /lavori/<slug>.html a /lavori/<slug>.
 /index.html / 302
 /bio.html /bio 302
+/ /pages/ 200
+/bio /pages/bio 200
+/cookie /pages/cookie 200
