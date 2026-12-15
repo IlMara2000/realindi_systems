@@ -12,6 +12,11 @@ import { svuotaTabelle, testUrlFromEnv } from "./test-db.js";
 // suite sul gestionale vero.
 process.env.DATABASE_URL = testUrlFromEnv();
 
+// La prima configurazione è chiusa di default: la suite fa il setup come un
+// amministratore che ha appena messo CRM_ALLOW_SETUP=1 sul server. Senza
+// questo, /api/setup risponde 403 e ogni test che crea l'account fallisce.
+process.env.CRM_ALLOW_SETUP = "1";
+
 /**
  * Limite esplicito per ogni richiesta della suite. Deve restare sotto il
  * testTimeout di vitest.config.ts: così una richiesta che si blocca viene
