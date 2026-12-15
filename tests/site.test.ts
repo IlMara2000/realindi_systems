@@ -96,11 +96,12 @@ describe("routing sito", () => {
     expect(r.text).toContain('<script src="/site.js"></script>');
   });
 
-  // La card social riusa og:title e og:description: se divergono dai tag della
-  // pagina, nei social compare una promessa diversa da quella che si legge
-  // aprendo il link. Qui si controlla che i titoli coincidano e che le due
-  // description esistano e non siano vuote.
-  it("ogni pagina pubblica ha og:title uguale al <title> e le description piene", async () => {
+  // La card social riusa og:title, og:description e og:image: se divergono dai
+  // tag della pagina, nei social compare una promessa diversa da quella che si
+  // legge aprendo il link. Qui si controlla che i titoli coincidano, che le due
+  // description esistano e non siano vuote e che l'immagine di anteprima
+  // esista e si possa scaricare.
+  it("ogni pagina pubblica ha og:title uguale al <title>, description piene e og:image valida", async () => {
     const pages = [
       "/",
       "/bio",
@@ -126,6 +127,15 @@ describe("routing sito", () => {
 
       const ogDescription = /<meta[^>]*property=["']og:description["'][^>]*content=["']([^"']*)["']/.exec(text)?.[1]?.trim();
       expect(ogDescription, `${path}: og:description mancante o vuota`).toBeTruthy();
+
+      const ogImage = /<meta[^>]*property=["']og:image["'][^>]*content=["']([^"']*)["']/.exec(text)?.[1]?.trim();
+      expect(ogImage, `${path}: og:image mancante o vuota`).toBeTruthy();
+      // og:image è un URL assoluto: sul server locale si prova solo il percorso.
+      const imagePath = new URL(ogImage as string).pathname;
+      const image = await getBytes(imagePath);
+      expect(image.status, `${path}: og:image ${imagePath} non risponde 200`).toBe(200);
+      expect(image.type, `${path}: og:image ${imagePath} non è un'immagine`).toContain("image/");
+      expect(image.buf.length, `${path}: og:image ${imagePath} è vuota`).toBeGreaterThan(0);
     }
   });
 
