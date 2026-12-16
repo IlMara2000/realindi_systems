@@ -98,10 +98,9 @@ describe("routing sito", () => {
 
   // La card social riusa og:title, og:description e og:image: se divergono dai
   // tag della pagina, nei social compare una promessa diversa da quella che si
-  // legge aprendo il link. Qui si controlla che i titoli coincidano, che le due
-  // description esistano e non siano vuote e che l'immagine di anteprima
-  // esista e si possa scaricare.
-  it("ogni pagina pubblica ha og:title uguale al <title>, description piene e og:image valida", async () => {
+  // legge aprendo il link. Qui si controlla che titoli e description coincidano
+  // e che l'immagine di anteprima esista e si possa scaricare.
+  it("ogni pagina pubblica ha og:title e og:description uguali ai tag della pagina, con og:image valida", async () => {
     const pages = [
       "/",
       "/bio",
@@ -126,7 +125,7 @@ describe("routing sito", () => {
       expect(description, `${path}: name="description" mancante o vuota`).toBeTruthy();
 
       const ogDescription = /<meta[^>]*property=["']og:description["'][^>]*content=["']([^"']*)["']/.exec(text)?.[1]?.trim();
-      expect(ogDescription, `${path}: og:description mancante o vuota`).toBeTruthy();
+      expect(ogDescription, `${path}: og:description diversa dalla description`).toBe(description);
 
       const ogImage = /<meta[^>]*property=["']og:image["'][^>]*content=["']([^"']*)["']/.exec(text)?.[1]?.trim();
       expect(ogImage, `${path}: og:image mancante o vuota`).toBeTruthy();
